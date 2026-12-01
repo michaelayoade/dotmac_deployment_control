@@ -240,9 +240,9 @@ def _check_binding(binding: dict[str, Any]) -> None:
     """The v2 binding rules, and the real payload's key set: the example cannot
     drift from what Control emits."""
     v2.check_deploy_binding(binding, operation="deploy")
-    assert set(binding) == set(v2_builder._serving()["deploy_binding"]), (
-        "the example binding's keys differ from DeployBinding.payload()"
-    )
+    assert set(binding) == set(
+        v2_builder._serving()["deploy_binding"]
+    ), "the example binding's keys differ from DeployBinding.payload()"
 
 
 def _check_all_bindings(node: Any) -> int:
