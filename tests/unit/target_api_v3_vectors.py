@@ -42,10 +42,10 @@ from dotmac_deployment_control.authorization import (
 )
 from dotmac_deployment_control.digests import PublicKeyFingerprintV1, canonical_json
 from dotmac_deployment_control.dispatch_envelope import (
-    DispatchStatementV1,
     DispatchEnvelopeRefusedError,
     DispatchSignature,
     DispatchSignerIdentity,
+    DispatchStatementV1,
     issue_dispatch_envelope,
     verify_dispatch_envelope,
 )
