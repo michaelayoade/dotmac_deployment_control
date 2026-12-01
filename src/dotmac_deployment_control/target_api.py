@@ -916,15 +916,27 @@ def check_materials_shape(document: Mapping[str, Any]) -> None:
     cross-checks every unsigned field against the signed statement and the plan
     snapshot, so no CP-supplied value can differ from what Control signed.
     """
+    _check_materials(document, schema=MATERIALS_SCHEMA, pending_keys=MATERIALS_PENDING)
+
+
+def _check_materials(
+    document: Mapping[str, Any], *, schema: str, pending_keys: frozenset[str]
+) -> None:
+    """The one structural check, parametrised by the schema and the pending keys.
+
+    v1 (`dotmac.deploy_target_materials/1`) and the a19 successor (`/2`, which
+    adds the authorization envelope) differ only in those two arguments; every
+    cross-check below is shared, so neither can drift from the other.
+    """
     if not isinstance(document, Mapping):
         raise TargetApiError("materials are a mapping")
     forbidden = sorted(set(document) & MATERIALS_FORBIDDEN_KEYS)
     if forbidden:
         raise TargetApiError(f"materials carry removed keys: {', '.join(forbidden)}")
-    if not set(document) <= MATERIALS_KEYS:
+    if not set(document) <= (MATERIALS_ALWAYS | pending_keys):
         raise TargetApiError("materials carry an unknown key")
-    if document.get("schema") != MATERIALS_SCHEMA:
-        raise TargetApiError(f"materials schema is {MATERIALS_SCHEMA}")
+    if document.get("schema") != schema:
+        raise TargetApiError(f"materials schema is {schema}")
     missing = sorted(MATERIALS_ALWAYS - set(document))
     if missing:
         raise TargetApiError(f"materials need {', '.join(missing)}")
@@ -934,12 +946,12 @@ def check_materials_shape(document: Mapping[str, Any]) -> None:
     pending = document["pending"]
     if type(pending) is not bool:
         raise TargetApiError("pending is a boolean")
-    present = set(document) & MATERIALS_PENDING
+    present = set(document) & pending_keys
     if not pending:
         if present:
             raise TargetApiError("nothing is pending: no dispatch fields may appear")
         return
-    if present != MATERIALS_PENDING:
+    if present != pending_keys:
         raise TargetApiError("a pending document carries the whole dispatch")
     envelope, snapshot = document["dispatch_envelope"], document["plan_snapshot"]
     if not isinstance(envelope, Mapping) or not isinstance(snapshot, Mapping):

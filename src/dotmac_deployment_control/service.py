@@ -388,6 +388,10 @@ class _StoredDispatchCoordinate:
     target_id: UUID
     dispatch_id: str
     dispatch_envelope_digest: str
+    #: The rollout's stored authorization and the attempt's stored dispatch,
+    #: parsed. The resolver derives the execution facts from this one pair.
+    authorization: AuthorizationEnvelopeV2
+    dispatch: DispatchEnvelopeV1
 
 
 def _credential_by_key_id(db: Session, key_id: str) -> TargetCredential | None:
@@ -400,19 +404,24 @@ def _stored_dispatch_coordinate(
     db: Session, attempt_id: UUID
 ) -> _StoredDispatchCoordinate | None:
     row = db.execute(
-        select(RolloutAttempt, Rollout.target_id, DeploymentPlan)
+        select(RolloutAttempt, Rollout, DeploymentPlan)
         .join(Rollout, Rollout.id == RolloutAttempt.rollout_id)
         .join(DeploymentPlan, DeploymentPlan.id == Rollout.plan_id)
         .where(RolloutAttempt.id == attempt_id)
     ).one_or_none()
     if row is None or row[0].dispatch_envelope is None:
         return None
-    attempt, target_id, plan = row
+    attempt, rollout, plan = row
     _require_foundation_execution(plan)
+    if rollout.authorization_envelope is None:
+        return None
     dispatch = DispatchEnvelopeV1.parse(attempt.dispatch_envelope)
+    authorization = AuthorizationEnvelopeV2.parse(rollout.authorization_envelope)
     return _StoredDispatchCoordinate(
         attempt_id=attempt.id,
-        target_id=target_id,
+        target_id=rollout.target_id,
+        authorization=authorization,
+        dispatch=dispatch,
         dispatch_id=dispatch.statement.dispatch_id,
         dispatch_envelope_digest=DispatchEnvelopeDigestV1.over_bytes(
             dispatch.canonical_bytes

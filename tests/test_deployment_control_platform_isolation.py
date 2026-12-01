@@ -3474,6 +3474,22 @@ def _foundation_execution_for_context(
     authorization = AuthorizationEnvelopeV2.parse(rollout.authorization_envelope)
     dispatch = DispatchEnvelopeV1.parse(attempt.dispatch_envelope)
     receipt = _receipt_from_pair(authorization, dispatch)
+    # a19: the resolver serves Control's execution facts, derived from the same
+    # stored pair; they must equal what the finalizer is given below.
+    assert context.execution_facts == FoundationExecutionContextV1(
+        product_code=receipt.product_code,
+        environment=receipt.environment,
+        target_id=receipt.target_id,
+        target_ref=receipt.target_ref,
+        operation=receipt.operation,
+        release_ref=receipt.release_ref,
+        rollout_ref=receipt.rollout_ref,
+        plan_id=receipt.plan_id,
+        approval_decision_ref=receipt.approval_decision_ref,
+        control_plan_digest=receipt.control_plan_digest,
+        execution_sequence=receipt.execution_sequence,
+        attempt_no=receipt.attempt_no,
+    )
     return FoundationDispatchConsumptionV1(
         authorization_material_json=authorization.canonical_bytes,
         dispatch_material_json=dispatch.canonical_bytes,

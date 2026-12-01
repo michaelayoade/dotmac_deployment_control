@@ -1,0 +1,3617 @@
+{
+  "constants": {
+    "authorization_key": "authorization_envelope",
+    "contract_check": [
+      "canonical_json(authorization_envelope) equals the canonical bytes of what it parses to (the installed pair is the signed bytes)",
+      "authorization_digest(envelope) == dispatch.statement.authorization_envelope_digest",
+      "dispatch.statement.authorization_id == authorization.statement.authorization_id",
+      "dispatch.statement.authorization_plan_id == authorization.statement.plan_id",
+      "each of joined_terms equal between the two statements"
+    ],
+    "digest": "sha256 over canonical_json(authorization_envelope), spelled sha256:<hex>; equals dispatch statement.authorization_envelope_digest",
+    "joined_terms": [
+      "execution_sequence",
+      "rollout_ref",
+      "target_id",
+      "target_ref",
+      "product_code",
+      "environment",
+      "operation",
+      "release_ref",
+      "plan_digest",
+      "descriptor_digest",
+      "execution_plan_digest"
+    ],
+    "materials_schema": "dotmac.deploy_target_materials/2",
+    "pending_keys": [
+      "app_image",
+      "authorization_envelope",
+      "dispatch_envelope",
+      "dispatch_id",
+      "params",
+      "plan_snapshot"
+    ],
+    "refusal_codes": [
+      "authorization_envelope_malformed",
+      "authorization_envelope_not_canonical",
+      "authorization_digest_missing",
+      "authorization_digest_mismatch",
+      "authorization_id_mismatch",
+      "authorization_plan_mismatch",
+      "authorization_term_mismatch"
+    ],
+    "signature_encoding": "standard base64 of the Ed25519 signature over the canonical statement bytes"
+  },
+  "contract": "dotmac.target_api/3",
+  "control_version": "0.1.0a19",
+  "denied_identity_keys": {
+    "keys": [
+      "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy-ZcQ",
+      "zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o"
+    ],
+    "reason": "the matching private seeds sit in the public vector builder; these public keys authenticate nobody and are refused as a pinned AUTHORIZATION_/DISPATCH_VERIFICATION_IDENTITY"
+  },
+  "execution_facts": {
+    "authorization_envelope": {
+      "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+      "statement": {
+        "algorithm": "ed25519",
+        "approval_decision_ref": "decision-vector-1",
+        "approval_decision_status": "granted",
+        "approval_policy_code": "deployment.production",
+        "approval_policy_version": 4,
+        "approved_at": "2026-12-01T09:58:00Z",
+        "authorization_id": "11111111-1111-4111-8111-111111111111",
+        "authorized_images": [
+          {
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "repository": "registry.example.test/team/app",
+            "service": "dotmac-erp-v2"
+          }
+        ],
+        "control_version": "0.1.0a19",
+        "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "environment": "production",
+        "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "execution_sequence": 7,
+        "expires_at": "2026-12-01T10:30:00Z",
+        "issued_at": "2026-12-01T09:59:00Z",
+        "key_id": "vector-authorization-key",
+        "operation": "deploy",
+        "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+        "plan_id": "22222222-2222-4222-8222-222222222222",
+        "product_code": "dotmac-erp-v2",
+        "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+        "purpose": "deployment_authorization",
+        "release_ref": "dotmac-erp-v2@1.0.0",
+        "rollout_ref": "rollout-vector-1",
+        "schema": "dotmac.deployment-authorization",
+        "target_id": "33333333-3333-4333-8333-333333333333",
+        "target_ref": "dotmac-erp-v2/production/host-a",
+        "version": 2
+      }
+    },
+    "dispatch_envelope": {
+      "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+      "statement": {
+        "algorithm": "ed25519",
+        "attempt_no": 2,
+        "authorization_control_version": "0.1.0a19",
+        "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+        "authorization_id": "11111111-1111-4111-8111-111111111111",
+        "authorization_key_id": "vector-authorization-key",
+        "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+        "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+        "authorized_images": [
+          {
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "repository": "registry.example.test/team/app",
+            "service": "dotmac-erp-v2"
+          }
+        ],
+        "control_version": "0.1.0a19",
+        "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "dispatch_id": "44444444-4444-4444-8444-444444444444",
+        "environment": "production",
+        "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "execution_sequence": 7,
+        "issued_at": "2026-12-01T10:00:00Z",
+        "key_id": "vector-dispatch-key",
+        "operation": "deploy",
+        "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+        "product_code": "dotmac-erp-v2",
+        "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+        "purpose": "deployment_dispatch",
+        "release_ref": "dotmac-erp-v2@1.0.0",
+        "rollout_ref": "rollout-vector-1",
+        "schema": "dotmac.deployment-dispatch",
+        "target_id": "33333333-3333-4333-8333-333333333333",
+        "target_ref": "dotmac-erp-v2/production/host-a",
+        "version": 1
+      }
+    },
+    "facts": {
+      "approval_decision_ref": "decision-vector-1",
+      "attempt_no": 2,
+      "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+      "environment": "production",
+      "execution_sequence": 7,
+      "operation": "deploy",
+      "plan_id": "22222222-2222-4222-8222-222222222222",
+      "product_code": "dotmac-erp-v2",
+      "release_ref": "dotmac-erp-v2@1.0.0",
+      "rollout_ref": "rollout-vector-1",
+      "target_id": "33333333-3333-4333-8333-333333333333",
+      "target_ref": "dotmac-erp-v2/production/host-a"
+    },
+    "fields": [
+      "product_code",
+      "environment",
+      "target_id",
+      "target_ref",
+      "operation",
+      "release_ref",
+      "rollout_ref",
+      "plan_id",
+      "approval_decision_ref",
+      "control_plan_digest",
+      "execution_sequence",
+      "attempt_no"
+    ],
+    "note": "Control's part of the V3 execution context, derived from ONE signed pair by `execution_context_facts`. CP's `resolve` serves exactly these fields; the finalizer compares them to the verified pair."
+  },
+  "extends": {
+    "contract": "dotmac.target_api/2",
+    "file": "target_api_v2.json",
+    "sha256": "4d847889d516d0613e0214c7b24c718ec9828c661be8bd0170b24a8e3da9be33",
+    "unchanged": [
+      "purposes",
+      "headers",
+      "base_path",
+      "signing",
+      "nonce_ledger",
+      "path_grammar",
+      "endpoints",
+      "lease",
+      "observations"
+    ]
+  },
+  "file": "target_api_v3.json",
+  "identities": {
+    "authorization": {
+      "algorithm": "ed25519",
+      "key_id": "vector-authorization-key",
+      "public_key_b64": "zRSzf5VulTGU/3+3Oz2B3MVh1hp1OAlLfD4aZD7l86o=",
+      "public_key_b64u": "zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o",
+      "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+      "purpose": "deployment_authorization"
+    },
+    "dispatch": {
+      "algorithm": "ed25519",
+      "key_id": "vector-dispatch-key",
+      "public_key_b64": "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy+ZcQ=",
+      "public_key_b64u": "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy-ZcQ",
+      "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+      "purpose": "deployment_dispatch"
+    }
+  },
+  "materials": {
+    "added_pending_key": "authorization_envelope",
+    "always_keys": [
+      "pending",
+      "schema",
+      "store_now",
+      "target_ref"
+    ],
+    "idle": {
+      "pending": false,
+      "schema": "dotmac.deploy_target_materials/2",
+      "store_now": "2026-12-01T10:00:00Z",
+      "target_ref": "dotmac-erp-v2/production/host-a"
+    },
+    "ok": {
+      "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "authorization_envelope": {
+        "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+        "statement": {
+          "algorithm": "ed25519",
+          "approval_decision_ref": "decision-vector-1",
+          "approval_decision_status": "granted",
+          "approval_policy_code": "deployment.production",
+          "approval_policy_version": 4,
+          "approved_at": "2026-12-01T09:58:00Z",
+          "authorization_id": "11111111-1111-4111-8111-111111111111",
+          "authorized_images": [
+            {
+              "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "repository": "registry.example.test/team/app",
+              "service": "dotmac-erp-v2"
+            }
+          ],
+          "control_version": "0.1.0a19",
+          "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "environment": "production",
+          "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "execution_sequence": 7,
+          "expires_at": "2026-12-01T10:30:00Z",
+          "issued_at": "2026-12-01T09:59:00Z",
+          "key_id": "vector-authorization-key",
+          "operation": "deploy",
+          "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+          "plan_id": "22222222-2222-4222-8222-222222222222",
+          "product_code": "dotmac-erp-v2",
+          "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+          "purpose": "deployment_authorization",
+          "release_ref": "dotmac-erp-v2@1.0.0",
+          "rollout_ref": "rollout-vector-1",
+          "schema": "dotmac.deployment-authorization",
+          "target_id": "33333333-3333-4333-8333-333333333333",
+          "target_ref": "dotmac-erp-v2/production/host-a",
+          "version": 2
+        }
+      },
+      "dispatch_envelope": {
+        "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+        "statement": {
+          "algorithm": "ed25519",
+          "attempt_no": 2,
+          "authorization_control_version": "0.1.0a19",
+          "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+          "authorization_id": "11111111-1111-4111-8111-111111111111",
+          "authorization_key_id": "vector-authorization-key",
+          "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+          "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+          "authorized_images": [
+            {
+              "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "repository": "registry.example.test/team/app",
+              "service": "dotmac-erp-v2"
+            }
+          ],
+          "control_version": "0.1.0a19",
+          "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "environment": "production",
+          "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "execution_sequence": 7,
+          "issued_at": "2026-12-01T10:00:00Z",
+          "key_id": "vector-dispatch-key",
+          "operation": "deploy",
+          "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+          "product_code": "dotmac-erp-v2",
+          "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+          "purpose": "deployment_dispatch",
+          "release_ref": "dotmac-erp-v2@1.0.0",
+          "rollout_ref": "rollout-vector-1",
+          "schema": "dotmac.deployment-dispatch",
+          "target_id": "33333333-3333-4333-8333-333333333333",
+          "target_ref": "dotmac-erp-v2/production/host-a",
+          "version": 1
+        }
+      },
+      "dispatch_id": "44444444-4444-4444-8444-444444444444",
+      "params": [
+        {
+          "material": "WORKERS",
+          "name": "workers",
+          "type": "int",
+          "value": "2"
+        }
+      ],
+      "pending": true,
+      "plan_snapshot": {
+        "deploy_binding": {
+          "active_binding_names": [],
+          "companion_order": null,
+          "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "images": [
+            {
+              "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "planned_repository": "127.0.0.1:5000/team/app",
+              "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "release_repository": "registry.example.test/team/app",
+              "service": "dotmac-erp-v2",
+              "source": "transfer"
+            }
+          ],
+          "lease_ttl_seconds": 900,
+          "legacy": {
+            "expires_at": "2026-12-31T23:59:59Z",
+            "names": [
+              "API_SECRET",
+              "DB_PASSWORD"
+            ],
+            "policy_version": 1,
+            "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "primary_service": "dotmac-erp-v2",
+          "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "roles": [
+            {
+              "role": "app",
+              "single_use": false
+            },
+            {
+              "role": "backup",
+              "single_use": false
+            },
+            {
+              "role": "migrate",
+              "single_use": true
+            }
+          ]
+        },
+        "environment": "production",
+        "plan_purpose": "foundation_execution",
+        "product_code": "dotmac-erp-v2",
+        "target_ref": "dotmac-erp-v2/production/host-a"
+      },
+      "schema": "dotmac.deploy_target_materials/2",
+      "store_now": "2026-12-01T10:00:00Z",
+      "target_ref": "dotmac-erp-v2/production/host-a"
+    },
+    "pending_keys": [
+      "app_image",
+      "authorization_envelope",
+      "dispatch_envelope",
+      "dispatch_id",
+      "params",
+      "plan_snapshot"
+    ],
+    "refused": [
+      {
+        "check": "v2",
+        "code": "contract_violation",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "a pending document without the authorization envelope"
+      },
+      {
+        "check": "v2",
+        "code": "contract_violation",
+        "document": {
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "pending": false,
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "an idle document that carries an envelope"
+      },
+      {
+        "check": "v2",
+        "code": "contract_violation",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "surprise": 1,
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "an unknown key"
+      },
+      {
+        "check": "v2",
+        "code": "contract_violation",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/1",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the schema is the /1 schema"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_envelope_malformed",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": "text",
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the envelope is not a mapping"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_envelope_malformed",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": null,
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the envelope is null"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_digest_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "9jA642rlV4geqNz/RhIegmwTVyncWkjz4eWwgLfLRQG43C7hfrHgn8h4izdEiLTfvjeFPIvWhYebQ+393KNsDg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-2",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "an envelope of a DIFFERENT rollout (digest join fails)"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_digest_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "rollback",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "a tampered envelope statement (digest join fails)"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_digest_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "a tampered envelope signature (digest join fails)"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_envelope_malformed",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "extra": 1,
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "an extra key inside the envelope"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_envelope_not_canonical",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00+00:00",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "a non-canonical spelling of the signed timestamps"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_digest_missing",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch carries no authorization digest"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_id_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "55555555-5555-4555-8555-555555555555",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch authorization_id differs"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_plan_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "66666666-6666-4666-8666-666666666666",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch authorization_plan_id differs"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_term_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "rollback",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch copies a different operation"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_term_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch copies a different execution plan digest"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_digest_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "T8oMapSXLbI7o10xQ7OBycroAjqYgRigN6UpMdxXpRlP7+fPtk05Goo2z4y85yZJxOqf/CqPoDoo+4YubB7wCg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:2e7620e8608d680dc767a9230182757d8a0a8334f0379b479ff6148f720d4132",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-2",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch of ANOTHER rollout names its own authorization"
+      },
+      {
+        "check": "v1",
+        "code": "contract_violation",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the /1 check on a /2 document"
+      }
+    ],
+    "schema": "dotmac.deploy_target_materials/2"
+  },
+  "note": "A delta over v2 (and v1): the signed wire envelope, routes, leases and observations are unchanged. GET materials answers `dotmac.deploy_target_materials/2`, which is /1 plus the pending key `authorization_envelope`: the rollout's AuthorizationEnvelopeV2 as Control stored it. It is public and signed by the existing authorization identity; it adds no trust root. CP serves it and the agent vendors this file byte-for-byte, pins its sha256 (recorded in the CHANGELOG) and replays every vector.",
+  "pair": {
+    "authorization_envelope": {
+      "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+      "statement": {
+        "algorithm": "ed25519",
+        "approval_decision_ref": "decision-vector-1",
+        "approval_decision_status": "granted",
+        "approval_policy_code": "deployment.production",
+        "approval_policy_version": 4,
+        "approved_at": "2026-12-01T09:58:00Z",
+        "authorization_id": "11111111-1111-4111-8111-111111111111",
+        "authorized_images": [
+          {
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "repository": "registry.example.test/team/app",
+            "service": "dotmac-erp-v2"
+          }
+        ],
+        "control_version": "0.1.0a19",
+        "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "environment": "production",
+        "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "execution_sequence": 7,
+        "expires_at": "2026-12-01T10:30:00Z",
+        "issued_at": "2026-12-01T09:59:00Z",
+        "key_id": "vector-authorization-key",
+        "operation": "deploy",
+        "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+        "plan_id": "22222222-2222-4222-8222-222222222222",
+        "product_code": "dotmac-erp-v2",
+        "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+        "purpose": "deployment_authorization",
+        "release_ref": "dotmac-erp-v2@1.0.0",
+        "rollout_ref": "rollout-vector-1",
+        "schema": "dotmac.deployment-authorization",
+        "target_id": "33333333-3333-4333-8333-333333333333",
+        "target_ref": "dotmac-erp-v2/production/host-a",
+        "version": 2
+      }
+    },
+    "authorization_envelope_canonical_utf8": "{\"signature\":\"jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==\",\"statement\":{\"algorithm\":\"ed25519\",\"approval_decision_ref\":\"decision-vector-1\",\"approval_decision_status\":\"granted\",\"approval_policy_code\":\"deployment.production\",\"approval_policy_version\":4,\"approved_at\":\"2026-12-01T09:58:00Z\",\"authorization_id\":\"11111111-1111-4111-8111-111111111111\",\"authorized_images\":[{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"repository\":\"registry.example.test/team/app\",\"service\":\"dotmac-erp-v2\"}],\"control_version\":\"0.1.0a19\",\"descriptor_digest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"environment\":\"production\",\"execution_plan_digest\":\"sha256:4444444444444444444444444444444444444444444444444444444444444444\",\"execution_sequence\":7,\"expires_at\":\"2026-12-01T10:30:00Z\",\"issued_at\":\"2026-12-01T09:59:00Z\",\"key_id\":\"vector-authorization-key\",\"operation\":\"deploy\",\"plan_digest\":\"sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b\",\"plan_id\":\"22222222-2222-4222-8222-222222222222\",\"product_code\":\"dotmac-erp-v2\",\"public_key_fingerprint\":\"sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b\",\"purpose\":\"deployment_authorization\",\"release_ref\":\"dotmac-erp-v2@1.0.0\",\"rollout_ref\":\"rollout-vector-1\",\"schema\":\"dotmac.deployment-authorization\",\"target_id\":\"33333333-3333-4333-8333-333333333333\",\"target_ref\":\"dotmac-erp-v2/production/host-a\",\"version\":2}}",
+    "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+    "dispatch_envelope": {
+      "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+      "statement": {
+        "algorithm": "ed25519",
+        "attempt_no": 2,
+        "authorization_control_version": "0.1.0a19",
+        "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+        "authorization_id": "11111111-1111-4111-8111-111111111111",
+        "authorization_key_id": "vector-authorization-key",
+        "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+        "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+        "authorized_images": [
+          {
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "repository": "registry.example.test/team/app",
+            "service": "dotmac-erp-v2"
+          }
+        ],
+        "control_version": "0.1.0a19",
+        "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "dispatch_id": "44444444-4444-4444-8444-444444444444",
+        "environment": "production",
+        "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "execution_sequence": 7,
+        "issued_at": "2026-12-01T10:00:00Z",
+        "key_id": "vector-dispatch-key",
+        "operation": "deploy",
+        "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+        "product_code": "dotmac-erp-v2",
+        "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+        "purpose": "deployment_dispatch",
+        "release_ref": "dotmac-erp-v2@1.0.0",
+        "rollout_ref": "rollout-vector-1",
+        "schema": "dotmac.deployment-dispatch",
+        "target_id": "33333333-3333-4333-8333-333333333333",
+        "target_ref": "dotmac-erp-v2/production/host-a",
+        "version": 1
+      }
+    },
+    "now": "2026-12-01T10:00:00Z",
+    "plan_snapshot": {
+      "deploy_binding": {
+        "active_binding_names": [],
+        "companion_order": null,
+        "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "images": [
+          {
+            "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "planned_repository": "127.0.0.1:5000/team/app",
+            "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "release_repository": "registry.example.test/team/app",
+            "service": "dotmac-erp-v2",
+            "source": "transfer"
+          }
+        ],
+        "lease_ttl_seconds": 900,
+        "legacy": {
+          "expires_at": "2026-12-31T23:59:59Z",
+          "names": [
+            "API_SECRET",
+            "DB_PASSWORD"
+          ],
+          "policy_version": 1,
+          "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "primary_service": "dotmac-erp-v2",
+        "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "roles": [
+          {
+            "role": "app",
+            "single_use": false
+          },
+          {
+            "role": "backup",
+            "single_use": false
+          },
+          {
+            "role": "migrate",
+            "single_use": true
+          }
+        ]
+      },
+      "environment": "production",
+      "plan_purpose": "foundation_execution",
+      "product_code": "dotmac-erp-v2",
+      "target_ref": "dotmac-erp-v2/production/host-a"
+    }
+  },
+  "slice": "AB9-C",
+  "verification": {
+    "cases": [
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "a genuine pair inside the authorization window",
+        "ok": true
+      },
+      {
+        "at": "2026-12-01T10:29:59Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "one second before the authorization's expires_at",
+        "ok": true
+      },
+      {
+        "at": "2026-12-01T10:30:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "authorization_envelope_expired",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "at the authorization's expires_at",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T12:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "authorization_envelope_expired",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "after the authorization expired",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T09:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "authorization_envelope_not_yet_valid",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "before the authorization was issued",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "authorization_signature_invalid",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "a tampered authorization statement",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "other",
+        "code": "authorization_signature_invalid",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "authorization pinned to a different key",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "9jA642rlV4geqNz/RhIegmwTVyncWkjz4eWwgLfLRQG43C7hfrHgn8h4izdEiLTfvjeFPIvWhYebQ+393KNsDg==",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-2",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "dispatch_authorization_mismatch",
+        "dispatch_envelope": {
+          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "name": "a valid dispatch with another rollout's authorization",
+        "ok": false
+      }
+    ],
+    "note": "Each case is what the agent verifies before taking the lease: the authorization under the pinned authorization identity and window, then the dispatch under the pinned dispatch identity joined to it. A failing case names Control's refusal code. Foundation and the CP attester re-verify all of it."
+  }
+}

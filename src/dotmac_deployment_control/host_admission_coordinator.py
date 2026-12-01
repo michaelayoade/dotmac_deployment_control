@@ -36,9 +36,11 @@ from dotmac_deployment_control.digests import (
     compute_host_admission_presentation_digest,
 )
 from dotmac_deployment_control.foundation_consumption import (
+    FoundationConsumptionRefusedError,
     FoundationDispatchConsumptionV1,
     FoundationExecutionContextV1,
     _verify_foundation_execution_request,
+    execution_context_facts,
 )
 from dotmac_deployment_control.host_admission import (
     CANDIDATE_ATTESTATION_PURPOSE,
@@ -241,6 +243,13 @@ class HostAdmissionVerificationContextV1:
     expected_foundation_package: str
     presentation: HostAdmissionPresentationV1
     context_digest: str
+    #: Control's part of the V3 execution context (plan_id, rollout_ref, the
+    #: approval decision, execution_sequence, attempt_no, target_id, release_ref,
+    #: control_plan_digest, ...), derived from Control's stored authorization and
+    #: dispatch. Deliberately NOT in `context_digest`: it is a pure function of the
+    #: stored pair that `dispatch_envelope_digest` already commits to, and the
+    #: finalizer compares it to the verified pair field by field.
+    execution_facts: FoundationExecutionContextV1
 
 
 def _refuse(code: HostAdmissionRefusalCode, detail: str) -> HostAdmissionRefusedError:
@@ -450,6 +459,18 @@ def _require_stored_dispatch(
     return coordinate
 
 
+def _execution_facts(
+    dispatch: _StoredDispatchCoordinate,
+) -> FoundationExecutionContextV1:
+    try:
+        return execution_context_facts(dispatch.authorization, dispatch.dispatch)
+    except FoundationConsumptionRefusedError as exc:
+        raise _refuse(
+            HostAdmissionRefusalCode.DISPATCH_MISMATCH,
+            "stored authorization carries no execution facts",
+        ) from exc
+
+
 def resolve_host_admission_context(
     db: Session,
     *,
@@ -587,6 +608,7 @@ def resolve_host_admission_context(
         expected_foundation_package=policy.expected_foundation_package,
         presentation=presentation,
         context_digest=context_digest,
+        execution_facts=_execution_facts(dispatch),
     )
 
 

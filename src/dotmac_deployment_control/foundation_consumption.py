@@ -246,6 +246,26 @@ def _receipt_from_pair(
     )
 
 
+def execution_context_facts(
+    authorization: AuthorizationEnvelopeV2, dispatch: DispatchEnvelopeV1
+) -> FoundationExecutionContextV1:
+    """Control's part of the V3 execution context, derived from ONE signed pair.
+
+    Derived through `_receipt_from_pair`, the same function that produces the
+    receipt the finalizer compares `expected_context` against field by field, so
+    the facts a resolve serves and the facts the finalizer requires cannot differ.
+    Pure: it verifies no signature (callers hold an already-verified or
+    Control-stored pair).
+    """
+    receipt = _receipt_from_pair(authorization, dispatch)
+    return FoundationExecutionContextV1(
+        **{
+            f.name: getattr(receipt, f.name)
+            for f in fields(FoundationExecutionContextV1)
+        }
+    )
+
+
 def attest_foundation_execution_pair(
     *,
     authorization_material: Mapping[str, object],

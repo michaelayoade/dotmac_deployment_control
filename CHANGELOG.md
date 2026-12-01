@@ -5,6 +5,40 @@ follows [Semantic Versioning](https://semver.org). Pre-1.0 (`0.x`, incl. this
 alpha) the surface is still settling — a `0.MINOR` bump may carry breaking
 changes, each called out here.
 
+## 0.1.0a19 (declared, unpublished) — the authorization envelope in the target-API materials
+
+Additive. The v1 and v2 contract files and the `/1` materials check are unchanged.
+Design a32551c2 (WP10a sweep, AB9-C); Michael approved Q-W1 and W-WP10a-4.
+
+- `target_api_v3`: materials schema `dotmac.deploy_target_materials/2` adds the
+  pending key `authorization_envelope`, the rollout's `AuthorizationEnvelopeV2`
+  exactly as stored at `request_rollout`. `check_materials_shape_v2` runs the same
+  structural check as `/1` (one parametrised body) plus the join: the envelope is
+  canonical, its digest equals the signed dispatch statement's
+  `authorization_envelope_digest`, `authorization_id` and `plan_id`
+  (`authorization_plan_id`) agree, and the terms the dispatch copies are equal.
+  Closed refusal codes: `authorization_envelope_malformed`,
+  `authorization_envelope_not_canonical`, `authorization_digest_missing`,
+  `authorization_digest_mismatch`, `authorization_id_mismatch`,
+  `authorization_plan_mismatch`, `authorization_term_mismatch`.
+- The envelope is public and signed by the existing authorization identity: no new
+  trust root, key or capability. Signatures and the validity window stay the
+  verifier's checks (agent, Foundation, CP attester).
+- Resolve facts: `HostAdmissionVerificationContextV1` gains `execution_facts`
+  (`FoundationExecutionContextV1`: product_code, environment, target_id,
+  target_ref, operation, release_ref, rollout_ref, plan_id,
+  approval_decision_ref, control_plan_digest, execution_sequence, attempt_no),
+  derived by `foundation_consumption.execution_context_facts` from the stored
+  authorization and dispatch through the function that produces the finalizer's
+  receipt. It is not part of `context_digest` (a pure function of the stored pair
+  that the dispatch digest already commits to). No table or schema change.
+- `contract/target_api_v3.json` (the AB9-C vectors; real Ed25519 signatures under
+  test-only keys that are listed in `denied_identity_keys` and refused as a pinned
+  identity by `is_denied_identity_key`): the signed pair, materials ok/idle/refused,
+  the agent's pre-lease verification cases, and the execution-facts vectors.
+  target_api_v3.json sha256 1d39653ca75381078e47fd0957b631deca60275e23d918361f515b183aacf4a6.
+- The installed-wheel canary also checks that the v3 file ships.
+
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract
 
 Additive and off by default: nothing here is reached unless a caller opts in,
