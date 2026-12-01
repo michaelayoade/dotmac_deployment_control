@@ -207,8 +207,24 @@ def _pinned_control_version() -> Any:
         yield
 
 
+_SECRETS_NAMESPACE = "erp"
+
+
 def _snapshot() -> dict[str, Any]:
-    return v1_builder._snapshot()
+    """The v1 example plan plus the OpenBao naming every roled binding carries.
+
+    The v1 file is frozen and its snapshot has no naming; the real materials
+    contract requires `secrets_namespace` and `secrets_environment` whenever
+    roles are bound (`deploy_binding`, `target_api_v2.check_deploy_binding`), and
+    the agent parses roles from them. `secrets_environment` is the target's
+    namespace-env: `production` maps to `prod` (`default_secrets_environment`).
+    """
+    snapshot = v1_builder._snapshot()
+    binding = snapshot["deploy_binding"]
+    binding["secrets_namespace"] = _SECRETS_NAMESPACE
+    binding["secrets_environment"] = api.default_secrets_environment("production")
+    assert binding["secrets_environment"] == "prod"
+    return snapshot
 
 
 def _statement_fields(snapshot: dict[str, Any], **over: Any) -> dict[str, Any]:
@@ -441,12 +457,32 @@ def _materials_vectors(
     )
     return {
         "schema": v3.MATERIALS_SCHEMA_V2,
+        "secrets_naming": _naming(snapshot),
         "always_keys": sorted(api.MATERIALS_ALWAYS),
         "pending_keys": sorted(v3.MATERIALS_PENDING_V2),
         "added_pending_key": v3.AUTHORIZATION_KEY,
         "ok": ok,
         "idle": idle,
         "refused": refused,
+    }
+
+
+def _naming(snapshot: dict[str, Any]) -> dict[str, Any]:
+    binding = snapshot["deploy_binding"]
+    namespace = binding["secrets_namespace"]
+    environment = binding["secrets_environment"]
+    return {
+        "note": (
+            "A binding with roles carries both naming keys; the agent derives the "
+            "OpenBao namespace and AppRole names from them and from the signed roles."
+        ),
+        "secrets_namespace": namespace,
+        "secrets_environment": environment,
+        "openbao_namespace": api.openbao_namespace(namespace, environment),
+        "approles": {
+            role: api.approle_name(namespace, environment, role)
+            for role, _single in api.plan_roles(snapshot)
+        },
     }
 
 
