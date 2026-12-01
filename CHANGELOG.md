@@ -17,10 +17,11 @@ Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10
   canonical, its digest equals the signed dispatch statement's
   `authorization_envelope_digest`, `authorization_id` and `plan_id`
   (`authorization_plan_id`) agree, and the terms the dispatch copies are equal.
-  Closed refusal codes: `authorization_envelope_malformed`,
+  Eight closed refusal codes: `authorization_envelope_malformed`,
   `authorization_envelope_not_canonical`, `authorization_digest_missing`,
   `authorization_digest_mismatch`, `authorization_id_mismatch`,
-  `authorization_plan_mismatch`, `authorization_term_mismatch`.
+  `authorization_plan_mismatch`, `authorization_term_mismatch`,
+  `dispatch_statement_malformed` (strict parse of the dispatch statement).
 - The envelope is public and signed by the existing authorization identity: no new
   trust root, key or capability. Signatures and the validity window stay the
   verifier's checks (agent, Foundation, CP attester).
@@ -50,7 +51,7 @@ Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10
   test-only keys that are listed in `denied_identity_keys` and refused as a pinned
   identity by `is_denied_identity_key`): the signed pair, materials ok/idle/refused,
   the agent's pre-lease verification cases, and the execution-facts vectors.
-  target_api_v3.json sha256 ecff693f9c9f24409d2b0709cadefce4d61dbbd769ea0848633590e230c210b7.
+  target_api_v3.json sha256 a96cd24f5342ff9c02293ffe9d6ee9139f832af5d0dcbba03c8050f2f99d38b2.
 - The installed-wheel canary also checks that the v3 file ships.
 
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract

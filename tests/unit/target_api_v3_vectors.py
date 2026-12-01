@@ -42,6 +42,7 @@ from dotmac_deployment_control.authorization import (
 )
 from dotmac_deployment_control.digests import PublicKeyFingerprintV1, canonical_json
 from dotmac_deployment_control.dispatch_envelope import (
+    DispatchStatementV1,
     DispatchEnvelopeRefusedError,
     DispatchSignature,
     DispatchSignerIdentity,
@@ -559,6 +560,21 @@ def _verification_vectors(
         base64.urlsafe_b64encode(api.b64u_decode(d["signature"])).decode("ascii") + "="
     )
     run("a dispatch signature in a padded spelling", a, padded, _T0)
+    early = _clone(d)
+    early["statement"]["issued_at"] = "2026-12-01T09:58:59Z"
+    early["signature"] = _b64u(
+        ed.sign(
+            _DISPATCH_SEED,
+            DispatchStatementV1.parse(early["statement"]).canonical_bytes,
+        )
+    )
+    run(
+        "a correctly signed dispatch issued before its authorization's issued_at "
+        "(09:58:59Z, authorization 09:59:00Z)",
+        a,
+        early,
+        _T0,
+    )
     return {
         "note": (
             "Each case is what the agent verifies before taking the lease: the "
@@ -609,7 +625,9 @@ def _denied_forms() -> dict[str, Any]:
         ):
             assert v3.is_denied_identity_key(value), form
             forms.append({"form": form, "value": value, "denied": True})
-    other = _b64u(ed.public_key(bytes(range(64, 96))))
+    # 32 bytes nobody holds a seed for: a hash output, deliberately not derived
+    # from any seed in this builder (a seed-derived key would be a published key).
+    other = _b64u(hashlib.sha256(b"dotmac-a19-negative-control").digest())
     assert not v3.is_denied_identity_key(other)
     forms.append({"form": "an unrelated key", "value": other, "denied": False})
     return {"forms": forms}

@@ -182,6 +182,30 @@ def test_the_join_is_the_dispatch_projection_pair() -> None:
         disp.statement
     )
     assert len(v3.JOINED_TERMS) == len(_authorization_projection(auth))
+    assert (
+        v3.JOINED_TERMS
+        == tuple(_V["constants"]["joined_terms"])
+        == (
+            "authorization_id",
+            "authorization_plan_id",
+            "authorization_control_version",
+            "authorization_key_id",
+            "authorization_public_key_fingerprint",
+            "authorization_envelope_digest",
+            "execution_sequence",
+            "rollout_ref",
+            "target_id",
+            "target_ref",
+            "product_code",
+            "environment",
+            "operation",
+            "release_ref",
+            "authorized_images",
+            "plan_digest",
+            "descriptor_digest",
+            "execution_plan_digest",
+        )
+    )
 
 
 def test_signatures_are_unpadded_base64url() -> None:
@@ -219,6 +243,7 @@ def test_resolve_refuses_a_stored_dispatch_that_names_another_authorization() ->
     from types import SimpleNamespace
 
     from dotmac_deployment_control.host_admission_coordinator import (
+        HostAdmissionRefusalCode,
         HostAdmissionRefusedError,
         _execution_facts,
     )
@@ -230,5 +255,6 @@ def test_resolve_refuses_a_stored_dispatch_that_names_another_authorization() ->
         facts = _execution_facts(SimpleNamespace(authorization=auth, dispatch=disp))
     assert facts.plan_id == _V["execution_facts"]["facts"]["plan_id"]
     other, _ = builder._pair(pair["plan_snapshot"], rollout_ref="rollout-vector-2")
-    with pytest.raises(HostAdmissionRefusedError):
+    with pytest.raises(HostAdmissionRefusedError) as caught:
         _execution_facts(SimpleNamespace(authorization=other, dispatch=disp))
+    assert caught.value.code is HostAdmissionRefusalCode.DISPATCH_MISMATCH
