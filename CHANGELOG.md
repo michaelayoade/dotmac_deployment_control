@@ -51,8 +51,9 @@ Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10
   test-only keys that are listed in `denied_identity_keys` and refused as a pinned
   identity by `is_denied_identity_key`): the signed pair, materials ok/idle/refused,
   the agent's pre-lease verification cases, and the execution-facts vectors.
-  target_api_v3.json sha256 b5ea82dd7b8064ce965c5f4cd2eb9d76a181bd3e214acf5dccc6df04e29dc768.
+  target_api_v3.json sha256 7a69eb07227f1e8165997662f1375a50303c7e658d6a87fb36f315c65d80c3f7.
 - The example plan binding carries `secrets_namespace` and `secrets_environment` (required whenever roles are bound); `materials.secrets_naming` pins the derived OpenBao namespace and AppRole names.
+- Every `deploy_binding` in the file is the a19 shape (16 keys: split lease `lease_max_seconds`, `dispatched_job`, `jobs`, `job_binding_names`) and the builder runs `check_deploy_binding` on all of them. The unrelated-key negative control is a denylist value only, never a pin.
 - The installed-wheel canary also checks that the v3 file ships.
 
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract

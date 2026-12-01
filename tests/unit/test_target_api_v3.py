@@ -258,3 +258,25 @@ def test_resolve_refuses_a_stored_dispatch_that_names_another_authorization() ->
     with pytest.raises(HostAdmissionRefusedError) as caught:
         _execution_facts(SimpleNamespace(authorization=other, dispatch=disp))
     assert caught.value.code is HostAdmissionRefusalCode.DISPATCH_MISMATCH
+
+
+def test_every_example_binding_meets_the_v2_binding_rules() -> None:
+    from dotmac_deployment_control import target_api_v2 as v2
+
+    count = 0
+
+    def walk(node: object) -> None:
+        nonlocal count
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "deploy_binding":
+                    v2.check_deploy_binding(value, operation="deploy")
+                    count += 1
+                else:
+                    walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(_V)
+    assert count >= 1

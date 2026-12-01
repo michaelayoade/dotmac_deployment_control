@@ -51,6 +51,7 @@ from dotmac_deployment_control.dispatch_envelope import (
 )
 from dotmac_deployment_control.foundation_consumption import execution_context_facts
 from tests.unit import ed25519_reference as ed
+from tests.unit import target_api_v2_vectors as v2_builder
 from tests.unit import target_api_vectors as v1_builder
 
 VECTOR_PATH = (
@@ -224,7 +225,40 @@ def _snapshot() -> dict[str, Any]:
     binding["secrets_namespace"] = _SECRETS_NAMESPACE
     binding["secrets_environment"] = api.default_secrets_environment("production")
     assert binding["secrets_environment"] == "prod"
+    # The four keys a19 Control's `DeployBinding.payload()` carries that the frozen
+    # v1 example lacks: the split lease (ttl per grant, max in total) and the job
+    # parts, null/empty for a serving `deploy` plan.
+    binding["lease_max_seconds"] = 3120
+    binding["dispatched_job"] = None
+    binding["jobs"] = []
+    binding["job_binding_names"] = []
+    _check_binding(binding)
     return snapshot
+
+
+def _check_binding(binding: dict[str, Any]) -> None:
+    """The v2 binding rules, and the real payload's key set: the example cannot
+    drift from what Control emits."""
+    v2.check_deploy_binding(binding, operation="deploy")
+    assert set(binding) == set(v2_builder._serving()["deploy_binding"]), (
+        "the example binding's keys differ from DeployBinding.payload()"
+    )
+
+
+def _check_all_bindings(node: Any) -> int:
+    """Walk the finished vectors: every `deploy_binding` meets `_check_binding`."""
+    count = 0
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "deploy_binding" and isinstance(value, dict):
+                _check_binding(value)
+                count += 1
+            else:
+                count += _check_all_bindings(value)
+    elif isinstance(node, list):
+        for item in node:
+            count += _check_all_bindings(item)
+    return count
 
 
 def _statement_fields(snapshot: dict[str, Any], **over: Any) -> dict[str, Any]:
@@ -663,9 +697,18 @@ def _denied_forms() -> dict[str, Any]:
             forms.append({"form": form, "value": value, "denied": True})
     # 32 bytes nobody holds a seed for: a hash output, deliberately not derived
     # from any seed in this builder (a seed-derived key would be a published key).
+    # DENYLIST VALUE ONLY: these bytes are not a loadable public key (off-curve) and
+    # must never be used as a pin; they only prove "not denied" for an unrelated key.
     other = _b64u(hashlib.sha256(b"dotmac-a19-negative-control").digest())
     assert not v3.is_denied_identity_key(other)
-    forms.append({"form": "an unrelated key", "value": other, "denied": False})
+    forms.append(
+        {
+            "form": "an unrelated key",
+            "value": other,
+            "denied": False,
+            "note": "denylist value only: not a loadable key, never a pin",
+        }
+    )
     return {"forms": forms}
 
 
@@ -736,6 +779,30 @@ def build_vectors() -> dict[str, Any]:
     assert {_AUTH.public_b64u, _DISPATCH.public_b64u} == set(
         v3.DENIED_IDENTITY_KEYS_B64U
     )
+    vectors = _document(
+        snapshot,
+        authorization,
+        dispatch,
+        digest,
+        materials,
+        verification,
+        facts,
+        key_reuse,
+    )
+    assert _check_all_bindings(vectors) >= 1
+    return vectors
+
+
+def _document(
+    snapshot: dict[str, Any],
+    authorization: Any,
+    dispatch: Any,
+    digest: str,
+    materials: dict[str, Any],
+    verification: dict[str, Any],
+    facts: dict[str, Any],
+    key_reuse: dict[str, Any],
+) -> dict[str, Any]:
     return {
         "contract": v3.CONTRACT_NAME_V3,
         "file": "target_api_v3.json",
