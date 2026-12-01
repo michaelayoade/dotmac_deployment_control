@@ -10,6 +10,12 @@
     ],
     "digest": "sha256 over canonical_json(authorization_envelope), spelled sha256:<hex>; equals dispatch statement.authorization_envelope_digest",
     "joined_terms": [
+      "authorization_id",
+      "authorization_plan_id",
+      "authorization_control_version",
+      "authorization_key_id",
+      "authorization_public_key_fingerprint",
+      "authorization_envelope_digest",
       "execution_sequence",
       "rollout_ref",
       "target_id",
@@ -18,6 +24,7 @@
       "environment",
       "operation",
       "release_ref",
+      "authorized_images",
       "plan_digest",
       "descriptor_digest",
       "execution_plan_digest"
@@ -38,13 +45,51 @@
       "authorization_digest_mismatch",
       "authorization_id_mismatch",
       "authorization_plan_mismatch",
-      "authorization_term_mismatch"
+      "authorization_term_mismatch",
+      "dispatch_statement_malformed"
     ],
-    "signature_encoding": "standard base64 of the Ed25519 signature over the canonical statement bytes"
+    "signature_encoding": "UNPADDED base64url of the Ed25519 signature over the canonical statement bytes (what CP custody emits and the agent decodes); the envelope digest covers this spelling"
   },
   "contract": "dotmac.target_api/3",
   "control_version": "0.1.0a19",
   "denied_identity_keys": {
+    "forms": [
+      {
+        "denied": true,
+        "form": "base64url unpadded",
+        "value": "zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o"
+      },
+      {
+        "denied": true,
+        "form": "base64url padded",
+        "value": "zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o="
+      },
+      {
+        "denied": true,
+        "form": "standard base64",
+        "value": "zRSzf5VulTGU/3+3Oz2B3MVh1hp1OAlLfD4aZD7l86o="
+      },
+      {
+        "denied": true,
+        "form": "base64url unpadded",
+        "value": "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy-ZcQ"
+      },
+      {
+        "denied": true,
+        "form": "base64url padded",
+        "value": "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy-ZcQ="
+      },
+      {
+        "denied": true,
+        "form": "standard base64",
+        "value": "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy+ZcQ="
+      },
+      {
+        "denied": false,
+        "form": "an unrelated key",
+        "value": "JUO5L_EJVRFHatyDadtt3JM2ZaEZeN2hQE7hBmypVZ0"
+      }
+    ],
     "keys": [
       "T9CZzNR9eJPf6ewkQU7LDZtUICMqrTDZHEZb4zy-ZcQ",
       "zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o"
@@ -53,7 +98,7 @@
   },
   "execution_facts": {
     "authorization_envelope": {
-      "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+      "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
       "statement": {
         "algorithm": "ed25519",
         "approval_decision_ref": "decision-vector-1",
@@ -92,12 +137,12 @@
       }
     },
     "dispatch_envelope": {
-      "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+      "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
       "statement": {
         "algorithm": "ed25519",
         "attempt_no": 2,
         "authorization_control_version": "0.1.0a19",
-        "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+        "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
         "authorization_id": "11111111-1111-4111-8111-111111111111",
         "authorization_key_id": "vector-authorization-key",
         "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -158,7 +203,168 @@
       "execution_sequence",
       "attempt_no"
     ],
-    "note": "Control's part of the V3 execution context, derived from ONE signed pair by `execution_context_facts`. CP's `resolve` serves exactly these fields; the finalizer compares them to the verified pair."
+    "note": "Control's part of the V3 execution context, derived from ONE signed pair by `execution_context_facts`. CP's `resolve` serves exactly these fields; the finalizer compares them to the verified pair.",
+    "resolve_body": {
+      "note": "The `execution_facts` object CP's `resolve` returns. The facts are NOT signed by Control; in transit they rest on CP's response signature (the v1/v2 response message signs only the body sha), and they are non-authorizing: consume re-derives everything under locks. This closed schema is the only thing fixing what they are.",
+      "ok": {
+        "approval_decision_ref": "decision-vector-1",
+        "attempt_no": 2,
+        "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+        "environment": "production",
+        "execution_sequence": 7,
+        "operation": "deploy",
+        "plan_id": "22222222-2222-4222-8222-222222222222",
+        "product_code": "dotmac-erp-v2",
+        "release_ref": "dotmac-erp-v2@1.0.0",
+        "rollout_ref": "rollout-vector-1",
+        "target_id": "33333333-3333-4333-8333-333333333333",
+        "target_ref": "dotmac-erp-v2/production/host-a"
+      },
+      "refused": [
+        {
+          "body": {
+            "approval_decision_ref": "decision-vector-1",
+            "attempt_no": 2,
+            "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "environment": "production",
+            "execution_sequence": 7,
+            "operation": "deploy",
+            "product_code": "dotmac-erp-v2",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "code": "execution_facts_shape",
+          "reason": "a missing key"
+        },
+        {
+          "body": {
+            "approval_decision_ref": "decision-vector-1",
+            "attempt_no": 2,
+            "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "environment": "production",
+            "execution_sequence": 7,
+            "operation": "deploy",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "surprise": 1,
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "code": "execution_facts_shape",
+          "reason": "an unknown key"
+        },
+        {
+          "body": {
+            "approval_decision_ref": "decision-vector-1",
+            "attempt_no": 2,
+            "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "environment": "production",
+            "execution_sequence": 7.0,
+            "operation": "deploy",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "code": "execution_facts_shape",
+          "reason": "a float sequence"
+        },
+        {
+          "body": {
+            "approval_decision_ref": "decision-vector-1",
+            "attempt_no": true,
+            "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "environment": "production",
+            "execution_sequence": 7,
+            "operation": "deploy",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "code": "execution_facts_shape",
+          "reason": "a boolean attempt_no"
+        },
+        {
+          "body": {
+            "approval_decision_ref": "decision-vector-1",
+            "attempt_no": 2,
+            "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "environment": "production",
+            "execution_sequence": 7,
+            "operation": "deploy",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "code": "execution_facts_shape",
+          "reason": "an empty string fact"
+        },
+        {
+          "body": {
+            "approval_decision_ref": "decision-vector-1",
+            "attempt_no": 0,
+            "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "environment": "production",
+            "execution_sequence": 7,
+            "operation": "deploy",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "code": "execution_facts_shape",
+          "reason": "a zero attempt_no"
+        },
+        {
+          "body": [
+            {
+              "approval_decision_ref": "decision-vector-1",
+              "attempt_no": 2,
+              "control_plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "environment": "production",
+              "execution_sequence": 7,
+              "operation": "deploy",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a"
+            }
+          ],
+          "code": "execution_facts_shape",
+          "reason": "not a mapping"
+        }
+      ],
+      "schema": {
+        "approval_decision_ref": "str",
+        "attempt_no": "int",
+        "control_plan_digest": "str",
+        "environment": "str",
+        "execution_sequence": "int",
+        "operation": "str",
+        "plan_id": "str",
+        "product_code": "str",
+        "release_ref": "str",
+        "rollout_ref": "str",
+        "target_id": "str",
+        "target_ref": "str"
+      }
+    }
   },
   "extends": {
     "contract": "dotmac.target_api/2",
@@ -195,6 +401,11 @@
       "purpose": "deployment_dispatch"
     }
   },
+  "key_reuse": {
+    "equal_public_key_b64u": "zRSzf5VulTGU_3-3Oz2B3MVh1hp1OAlLfD4aZD7l86o",
+    "refusal_code": "dispatch_signer_purpose_reused",
+    "rule": "the authorization key and the dispatch key are different keys: equal public keys (equal fingerprints) are refused"
+  },
   "materials": {
     "added_pending_key": "authorization_envelope",
     "always_keys": [
@@ -212,7 +423,7 @@
     "ok": {
       "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
       "authorization_envelope": {
-        "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+        "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
         "statement": {
           "algorithm": "ed25519",
           "approval_decision_ref": "decision-vector-1",
@@ -251,12 +462,12 @@
         }
       },
       "dispatch_envelope": {
-        "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+        "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
         "statement": {
           "algorithm": "ed25519",
           "attempt_no": 2,
           "authorization_control_version": "0.1.0a19",
-          "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+          "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
           "authorization_id": "11111111-1111-4111-8111-111111111111",
           "authorization_key_id": "vector-authorization-key",
           "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -366,12 +577,12 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -473,7 +684,7 @@
         "code": "contract_violation",
         "document": {
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -524,7 +735,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -563,12 +774,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -672,7 +883,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -711,12 +922,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -820,12 +1031,12 @@
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": "text",
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -929,12 +1140,12 @@
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": null,
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -1037,7 +1248,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "9jA642rlV4geqNz/RhIegmwTVyncWkjz4eWwgLfLRQG43C7hfrHgn8h4izdEiLTfvjeFPIvWhYebQ+393KNsDg==",
+            "signature": "9jA642rlV4geqNz_RhIegmwTVyncWkjz4eWwgLfLRQG43C7hfrHgn8h4izdEiLTfvjeFPIvWhYebQ-393KNsDg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1076,12 +1287,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -1184,7 +1395,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1223,12 +1434,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -1331,7 +1542,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1370,12 +1581,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -1479,7 +1690,7 @@
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
             "extra": 1,
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1518,12 +1729,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -1626,7 +1837,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1665,12 +1876,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -1773,7 +1984,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1812,7 +2023,7 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
@@ -1919,7 +2130,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -1958,12 +2169,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "55555555-5555-4555-8555-555555555555",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -2066,7 +2277,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -2105,12 +2316,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "66666666-6666-4666-8666-666666666666",
@@ -2213,7 +2424,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -2252,12 +2463,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -2360,7 +2571,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -2399,12 +2610,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -2503,11 +2714,11 @@
       },
       {
         "check": "v2",
-        "code": "authorization_digest_mismatch",
+        "code": "authorization_term_mismatch",
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -2546,12 +2757,1042 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "T8oMapSXLbI7o10xQ7OBycroAjqYgRigN6UpMdxXpRlP7+fPtk05Goo2z4y85yZJxOqf/CqPoDoo+4YubB7wCg==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a1",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch authorization_control_version differs"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_term_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:2e7620e8608d680dc767a9230182757d8a0a8334f0379b479ff6148f720d4132",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "another-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch authorization_key_id differs"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_term_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch authorization_public_key_fingerprint differs"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_term_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch authorized_images differ"
+      },
+      {
+        "check": "v2",
+        "code": "dispatch_statement_malformed",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7.0,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "execution_sequence is a float (7.0) not an integer"
+      },
+      {
+        "check": "v2",
+        "code": "dispatch_statement_malformed",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": true,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "execution_sequence is a boolean"
+      },
+      {
+        "check": "v2",
+        "code": "dispatch_statement_malformed",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorization_key_id": "vector-authorization-key",
+              "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+              "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "dispatch_id": "44444444-4444-4444-8444-444444444444",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "issued_at": "2026-12-01T10:00:00Z",
+              "key_id": "vector-dispatch-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+              "purpose": "deployment_dispatch",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-dispatch",
+              "surprise": 1,
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 1
+            }
+          },
+          "dispatch_id": "44444444-4444-4444-8444-444444444444",
+          "params": [
+            {
+              "material": "WORKERS",
+              "name": "workers",
+              "type": "int",
+              "value": "2"
+            }
+          ],
+          "pending": true,
+          "plan_snapshot": {
+            "deploy_binding": {
+              "active_binding_names": [],
+              "companion_order": null,
+              "deploy_unit_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+              "images": [
+                {
+                  "planned_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "planned_repository": "127.0.0.1:5000/team/app",
+                  "release_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "release_repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2",
+                  "source": "transfer"
+                }
+              ],
+              "lease_ttl_seconds": 900,
+              "legacy": {
+                "expires_at": "2026-12-31T23:59:59Z",
+                "names": [
+                  "API_SECRET",
+                  "DB_PASSWORD"
+                ],
+                "policy_version": 1,
+                "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "params_env_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "primary_service": "dotmac-erp-v2",
+              "product_toml_sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "roles": [
+                {
+                  "role": "app",
+                  "single_use": false
+                },
+                {
+                  "role": "backup",
+                  "single_use": false
+                },
+                {
+                  "role": "migrate",
+                  "single_use": true
+                }
+              ]
+            },
+            "environment": "production",
+            "plan_purpose": "foundation_execution",
+            "product_code": "dotmac-erp-v2",
+            "target_ref": "dotmac-erp-v2/production/host-a"
+          },
+          "schema": "dotmac.deploy_target_materials/2",
+          "store_now": "2026-12-01T10:00:00Z",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "reason": "the dispatch statement carries an unknown key"
+      },
+      {
+        "check": "v2",
+        "code": "authorization_digest_mismatch",
+        "document": {
+          "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "authorization_envelope": {
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+            "statement": {
+              "algorithm": "ed25519",
+              "approval_decision_ref": "decision-vector-1",
+              "approval_decision_status": "granted",
+              "approval_policy_code": "deployment.production",
+              "approval_policy_version": 4,
+              "approved_at": "2026-12-01T09:58:00Z",
+              "authorization_id": "11111111-1111-4111-8111-111111111111",
+              "authorized_images": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "repository": "registry.example.test/team/app",
+                  "service": "dotmac-erp-v2"
+                }
+              ],
+              "control_version": "0.1.0a19",
+              "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "environment": "production",
+              "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+              "execution_sequence": 7,
+              "expires_at": "2026-12-01T10:30:00Z",
+              "issued_at": "2026-12-01T09:59:00Z",
+              "key_id": "vector-authorization-key",
+              "operation": "deploy",
+              "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+              "plan_id": "22222222-2222-4222-8222-222222222222",
+              "product_code": "dotmac-erp-v2",
+              "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+              "purpose": "deployment_authorization",
+              "release_ref": "dotmac-erp-v2@1.0.0",
+              "rollout_ref": "rollout-vector-1",
+              "schema": "dotmac.deployment-authorization",
+              "target_id": "33333333-3333-4333-8333-333333333333",
+              "target_ref": "dotmac-erp-v2/production/host-a",
+              "version": 2
+            }
+          },
+          "dispatch_envelope": {
+            "signature": "KloTP7ioZLe4rBQnkgDs2btj2JG5arjZBvDgqrrxk75C8RUHzYkOrQMZUe4l4lz_kX6GuOw3WgfP94f6MsVcDA",
+            "statement": {
+              "algorithm": "ed25519",
+              "attempt_no": 2,
+              "authorization_control_version": "0.1.0a19",
+              "authorization_envelope_digest": "sha256:c44dfbafb8551210825967183ad3aa548145d76b9e44619ed0a780425e203ea6",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -2654,7 +3895,7 @@
         "document": {
           "app_image": "127.0.0.1:5000/team/app@sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "authorization_envelope": {
-            "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+            "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
             "statement": {
               "algorithm": "ed25519",
               "approval_decision_ref": "decision-vector-1",
@@ -2693,12 +3934,12 @@
             }
           },
           "dispatch_envelope": {
-            "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+            "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
             "statement": {
               "algorithm": "ed25519",
               "attempt_no": 2,
               "authorization_control_version": "0.1.0a19",
-              "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+              "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
               "authorization_id": "11111111-1111-4111-8111-111111111111",
               "authorization_key_id": "vector-authorization-key",
               "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -2801,7 +4042,7 @@
   "note": "A delta over v2 (and v1): the signed wire envelope, routes, leases and observations are unchanged. GET materials answers `dotmac.deploy_target_materials/2`, which is /1 plus the pending key `authorization_envelope`: the rollout's AuthorizationEnvelopeV2 as Control stored it. It is public and signed by the existing authorization identity; it adds no trust root. CP serves it and the agent vendors this file byte-for-byte, pins its sha256 (recorded in the CHANGELOG) and replays every vector.",
   "pair": {
     "authorization_envelope": {
-      "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+      "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
       "statement": {
         "algorithm": "ed25519",
         "approval_decision_ref": "decision-vector-1",
@@ -2839,15 +4080,15 @@
         "version": 2
       }
     },
-    "authorization_envelope_canonical_utf8": "{\"signature\":\"jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==\",\"statement\":{\"algorithm\":\"ed25519\",\"approval_decision_ref\":\"decision-vector-1\",\"approval_decision_status\":\"granted\",\"approval_policy_code\":\"deployment.production\",\"approval_policy_version\":4,\"approved_at\":\"2026-12-01T09:58:00Z\",\"authorization_id\":\"11111111-1111-4111-8111-111111111111\",\"authorized_images\":[{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"repository\":\"registry.example.test/team/app\",\"service\":\"dotmac-erp-v2\"}],\"control_version\":\"0.1.0a19\",\"descriptor_digest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"environment\":\"production\",\"execution_plan_digest\":\"sha256:4444444444444444444444444444444444444444444444444444444444444444\",\"execution_sequence\":7,\"expires_at\":\"2026-12-01T10:30:00Z\",\"issued_at\":\"2026-12-01T09:59:00Z\",\"key_id\":\"vector-authorization-key\",\"operation\":\"deploy\",\"plan_digest\":\"sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b\",\"plan_id\":\"22222222-2222-4222-8222-222222222222\",\"product_code\":\"dotmac-erp-v2\",\"public_key_fingerprint\":\"sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b\",\"purpose\":\"deployment_authorization\",\"release_ref\":\"dotmac-erp-v2@1.0.0\",\"rollout_ref\":\"rollout-vector-1\",\"schema\":\"dotmac.deployment-authorization\",\"target_id\":\"33333333-3333-4333-8333-333333333333\",\"target_ref\":\"dotmac-erp-v2/production/host-a\",\"version\":2}}",
-    "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+    "authorization_envelope_canonical_utf8": "{\"signature\":\"jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg\",\"statement\":{\"algorithm\":\"ed25519\",\"approval_decision_ref\":\"decision-vector-1\",\"approval_decision_status\":\"granted\",\"approval_policy_code\":\"deployment.production\",\"approval_policy_version\":4,\"approved_at\":\"2026-12-01T09:58:00Z\",\"authorization_id\":\"11111111-1111-4111-8111-111111111111\",\"authorized_images\":[{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"repository\":\"registry.example.test/team/app\",\"service\":\"dotmac-erp-v2\"}],\"control_version\":\"0.1.0a19\",\"descriptor_digest\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\",\"environment\":\"production\",\"execution_plan_digest\":\"sha256:4444444444444444444444444444444444444444444444444444444444444444\",\"execution_sequence\":7,\"expires_at\":\"2026-12-01T10:30:00Z\",\"issued_at\":\"2026-12-01T09:59:00Z\",\"key_id\":\"vector-authorization-key\",\"operation\":\"deploy\",\"plan_digest\":\"sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b\",\"plan_id\":\"22222222-2222-4222-8222-222222222222\",\"product_code\":\"dotmac-erp-v2\",\"public_key_fingerprint\":\"sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b\",\"purpose\":\"deployment_authorization\",\"release_ref\":\"dotmac-erp-v2@1.0.0\",\"rollout_ref\":\"rollout-vector-1\",\"schema\":\"dotmac.deployment-authorization\",\"target_id\":\"33333333-3333-4333-8333-333333333333\",\"target_ref\":\"dotmac-erp-v2/production/host-a\",\"version\":2}}",
+    "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
     "dispatch_envelope": {
-      "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+      "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
       "statement": {
         "algorithm": "ed25519",
         "attempt_no": 2,
         "authorization_control_version": "0.1.0a19",
-        "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+        "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
         "authorization_id": "11111111-1111-4111-8111-111111111111",
         "authorization_key_id": "vector-authorization-key",
         "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -2936,7 +4177,7 @@
       {
         "at": "2026-12-01T10:00:00Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -2976,12 +4217,12 @@
         },
         "authorization_pin": "vector",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3014,13 +4255,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "a genuine pair inside the authorization window",
         "ok": true
       },
       {
         "at": "2026-12-01T10:29:59Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3060,12 +4302,12 @@
         },
         "authorization_pin": "vector",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3098,13 +4340,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "one second before the authorization's expires_at",
         "ok": true
       },
       {
         "at": "2026-12-01T10:30:00Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3145,12 +4388,12 @@
         "authorization_pin": "vector",
         "code": "authorization_envelope_expired",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3183,13 +4426,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "at the authorization's expires_at",
         "ok": false
       },
       {
         "at": "2026-12-01T12:00:00Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3230,12 +4474,12 @@
         "authorization_pin": "vector",
         "code": "authorization_envelope_expired",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3268,13 +4512,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "after the authorization expired",
         "ok": false
       },
       {
         "at": "2026-12-01T09:00:00Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3315,12 +4560,12 @@
         "authorization_pin": "vector",
         "code": "authorization_envelope_not_yet_valid",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3353,13 +4598,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "before the authorization was issued",
         "ok": false
       },
       {
         "at": "2026-12-01T10:00:00Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3400,12 +4646,12 @@
         "authorization_pin": "vector",
         "code": "authorization_signature_invalid",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3438,13 +4684,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "a tampered authorization statement",
         "ok": false
       },
       {
         "at": "2026-12-01T10:00:00Z",
         "authorization_envelope": {
-          "signature": "jO6U+O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA/CBhx06VECA0wCjAg==",
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3485,12 +4732,12 @@
         "authorization_pin": "other",
         "code": "authorization_signature_invalid",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3523,13 +4770,14 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "authorization pinned to a different key",
         "ok": false
       },
       {
         "at": "2026-12-01T10:00:00Z",
         "authorization_envelope": {
-          "signature": "9jA642rlV4geqNz/RhIegmwTVyncWkjz4eWwgLfLRQG43C7hfrHgn8h4izdEiLTfvjeFPIvWhYebQ+393KNsDg==",
+          "signature": "9jA642rlV4geqNz_RhIegmwTVyncWkjz4eWwgLfLRQG43C7hfrHgn8h4izdEiLTfvjeFPIvWhYebQ-393KNsDg",
           "statement": {
             "algorithm": "ed25519",
             "approval_decision_ref": "decision-vector-1",
@@ -3570,12 +4818,12 @@
         "authorization_pin": "vector",
         "code": "dispatch_authorization_mismatch",
         "dispatch_envelope": {
-          "signature": "Q5hjtAjYCkT+dvqALGjBzkSf4e480CwA70QB2NU3YYu2js9fYQ0oGQ7dNGD7+xFPlxMGz5wcrL10NOnzgu1rBQ==",
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
           "statement": {
             "algorithm": "ed25519",
             "attempt_no": 2,
             "authorization_control_version": "0.1.0a19",
-            "authorization_envelope_digest": "sha256:c4634e157bb79c8e487fc2d291f0892492acc9772db0b94455f96374d5df2070",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
             "authorization_id": "11111111-1111-4111-8111-111111111111",
             "authorization_key_id": "vector-authorization-key",
             "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
@@ -3608,7 +4856,352 @@
             "version": 1
           }
         },
+        "dispatch_pin": "vector",
         "name": "a valid dispatch with another rollout's authorization",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "dispatch_signature_invalid",
+        "dispatch_envelope": {
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "dispatch_pin": "vector",
+        "name": "a tampered dispatch signature",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "dispatch_signature_invalid",
+        "dispatch_envelope": {
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "dispatch_pin": "other",
+        "name": "the dispatch pinned to another key",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T09:59:30Z",
+        "authorization_envelope": {
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "dispatch_not_yet_valid",
+        "dispatch_envelope": {
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "dispatch_pin": "vector",
+        "name": "the dispatch presented before its issued_at (inside the authorization window)",
+        "ok": false
+      },
+      {
+        "at": "2026-12-01T10:00:00Z",
+        "authorization_envelope": {
+          "signature": "jO6U-O1SV0h442AhSTscz4hGR2fQxIbshuNSbe3l52CfYH7wGjOWa3HIIl7Tu3ogzYRJA_CBhx06VECA0wCjAg",
+          "statement": {
+            "algorithm": "ed25519",
+            "approval_decision_ref": "decision-vector-1",
+            "approval_decision_status": "granted",
+            "approval_policy_code": "deployment.production",
+            "approval_policy_version": 4,
+            "approved_at": "2026-12-01T09:58:00Z",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "expires_at": "2026-12-01T10:30:00Z",
+            "issued_at": "2026-12-01T09:59:00Z",
+            "key_id": "vector-authorization-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "plan_id": "22222222-2222-4222-8222-222222222222",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "purpose": "deployment_authorization",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-authorization",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 2
+          }
+        },
+        "authorization_pin": "vector",
+        "code": "dispatch_signature_invalid",
+        "dispatch_envelope": {
+          "signature": "NeTPomTB3UDWUbFAQLBdntgZBAV3ohGYnF_uhuarSMM5UrDfkkLhNW4tF546nKA8JnqVCeM05-NyZUdXGBl6AA===",
+          "statement": {
+            "algorithm": "ed25519",
+            "attempt_no": 2,
+            "authorization_control_version": "0.1.0a19",
+            "authorization_envelope_digest": "sha256:f96e7060056208ea6ff253d96502d315861af2ce74d46ecf26c7e91b7287ceb0",
+            "authorization_id": "11111111-1111-4111-8111-111111111111",
+            "authorization_key_id": "vector-authorization-key",
+            "authorization_plan_id": "22222222-2222-4222-8222-222222222222",
+            "authorization_public_key_fingerprint": "sha256:519cae93e93ad011d785355894405ed8fa8162c6e54ada133bbb6dbb932df57b",
+            "authorized_images": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "repository": "registry.example.test/team/app",
+                "service": "dotmac-erp-v2"
+              }
+            ],
+            "control_version": "0.1.0a19",
+            "descriptor_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "dispatch_id": "44444444-4444-4444-8444-444444444444",
+            "environment": "production",
+            "execution_plan_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "execution_sequence": 7,
+            "issued_at": "2026-12-01T10:00:00Z",
+            "key_id": "vector-dispatch-key",
+            "operation": "deploy",
+            "plan_digest": "sha256:1a8fb69436c69a80d61d7ce00c23660f444e2d2abb38a3de95b0a5beb406821b",
+            "product_code": "dotmac-erp-v2",
+            "public_key_fingerprint": "sha256:a18112b0b7b4225ff30527e0f7cf7a1e3742f632b03b65f4542703c3a5654dc9",
+            "purpose": "deployment_dispatch",
+            "release_ref": "dotmac-erp-v2@1.0.0",
+            "rollout_ref": "rollout-vector-1",
+            "schema": "dotmac.deployment-dispatch",
+            "target_id": "33333333-3333-4333-8333-333333333333",
+            "target_ref": "dotmac-erp-v2/production/host-a",
+            "version": 1
+          }
+        },
+        "dispatch_pin": "vector",
+        "name": "a dispatch signature in a padded spelling",
         "ok": false
       }
     ],

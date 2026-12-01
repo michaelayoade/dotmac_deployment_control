@@ -12,7 +12,7 @@ The authorization and dispatch envelopes in the file are REAL: signed with
 Ed25519 by the reference implementation under test-only seeds that sit in this
 public builder. Their public keys are listed under `denied_identity_keys`; CP
 and the agent replay the signatures and refuse these keys as a pinned identity.
-Signatures are standard base64 over the canonical statement bytes.
+Signatures are unpadded base64url over the canonical statement bytes.
 """
 
 from __future__ import annotations
@@ -128,7 +128,7 @@ class _AuthSigner:
             key_id=self.identity.key_id,
             algorithm=self.identity.algorithm,
             public_key_fingerprint=self.identity.public_key_fingerprint,
-            signature=_std(ed.sign(self._ident.seed, canonical_bytes)),
+            signature=_b64u(ed.sign(self._ident.seed, canonical_bytes)),
             purpose=self.identity.purpose,
         )
 
@@ -149,7 +149,7 @@ class _DispatchSigner:
             algorithm=identity.algorithm,
             purpose=identity.purpose,
             public_key_fingerprint=identity.public_key_fingerprint,
-            signature=_std(ed.sign(self._ident.seed, canonical_bytes)),
+            signature=_b64u(ed.sign(self._ident.seed, canonical_bytes)),
         )
 
 
@@ -178,8 +178,8 @@ class _Verifier:
         ):
             return False
         try:
-            raw = base64.b64decode(signature, validate=True)
-        except ValueError:
+            raw = api.b64u_decode(signature)
+        except api.TargetApiError:
             return False
         return ed.verify(
             base64.urlsafe_b64decode(self._ident.public_b64u + "==="),
@@ -356,7 +356,7 @@ def _materials_vectors(
     )
     refuse(
         "a tampered envelope signature (digest join fails)",
-        mutated(["authorization_envelope", "signature"], _std(b"\x00" * 64)),
+        mutated(["authorization_envelope", "signature"], _b64u(b"\x00" * 64)),
     )
     refuse(
         "an extra key inside the envelope",
@@ -390,6 +390,43 @@ def _materials_vectors(
     refuse(
         "the dispatch copies a different execution plan digest",
         _with_statement(ok, execution_plan_digest="sha256:" + "9" * 64),
+    )
+    refuse(
+        "the dispatch authorization_control_version differs",
+        _with_statement(ok, authorization_control_version="0.1.0a1"),
+    )
+    refuse(
+        "the dispatch authorization_key_id differs",
+        _with_statement(ok, authorization_key_id="another-key"),
+    )
+    refuse(
+        "the dispatch authorization_public_key_fingerprint differs",
+        _with_statement(ok, authorization_public_key_fingerprint="sha256:" + "7" * 64),
+    )
+    refuse(
+        "the dispatch authorized_images differ",
+        _with_statement(
+            ok,
+            authorized_images=[
+                {
+                    "service": "dotmac-erp-v2",
+                    "repository": "registry.example.test/team/app",
+                    "digest": "sha256:" + "8" * 64,
+                }
+            ],
+        ),
+    )
+    refuse(
+        "execution_sequence is a float (7.0) not an integer",
+        _with_statement(ok, execution_sequence=7.0),
+    )
+    refuse(
+        "execution_sequence is a boolean",
+        _with_statement(ok, execution_sequence=True),
+    )
+    refuse(
+        "the dispatch statement carries an unknown key",
+        _with_statement(ok, surprise=1),
     )
     refuse(
         "the dispatch of ANOTHER rollout names its own authorization",
@@ -464,6 +501,9 @@ def _verification_vectors(
                 "dispatch_envelope": dispatch_doc,
                 "at": _stamp(at),
                 "authorization_pin": "vector" if auth_pin is auth_verifier else "other",
+                "dispatch_pin": "vector"
+                if dispatch_pin is dispatch_verifier
+                else "other",
                 **outcome,
             }
         )
@@ -494,6 +534,31 @@ def _verification_vectors(
         d,
         _T0,
     )
+    bad_dispatch = _clone(d)
+    bad_dispatch["signature"] = _b64u(b"\x00" * 64)
+    run("a tampered dispatch signature", a, bad_dispatch, _T0)
+    other_dispatch_key = _Verifier(
+        _identity("vector-dispatch-key", bytes(range(2, 34))),
+        dispatch_mod.DISPATCH_PURPOSE,
+    )
+    run(
+        "the dispatch pinned to another key",
+        a,
+        d,
+        _T0,
+        dispatch_pin=other_dispatch_key,
+    )
+    run(
+        "the dispatch presented before its issued_at (inside the authorization window)",
+        a,
+        d,
+        _T0 - timedelta(seconds=30),
+    )
+    padded = _clone(d)
+    padded["signature"] = (
+        base64.urlsafe_b64encode(api.b64u_decode(d["signature"])).decode("ascii") + "="
+    )
+    run("a dispatch signature in a padded spelling", a, padded, _T0)
     return {
         "note": (
             "Each case is what the agent verifies before taking the lease: the "
@@ -503,6 +568,86 @@ def _verification_vectors(
             "attester re-verify all of it."
         ),
         "cases": cases,
+    }
+
+
+def _key_reuse_vector(snapshot: dict[str, Any], authorization: Any) -> dict[str, Any]:
+    """One key for both purposes is refused when the dispatch is issued, and an
+    agent pinning the same public key for both identities must refuse likewise."""
+    try:
+        issue_dispatch_envelope(
+            authorization_envelope=authorization,
+            dispatch_id=_DISPATCH_ID,
+            attempt_no=2,
+            issued_at=_T0,
+            signer=_DispatchSigner(_AUTH),
+        )
+    except DispatchEnvelopeRefusedError as exc:
+        code = exc.code.value
+    else:  # pragma: no cover
+        raise AssertionError("key reuse was not refused")
+    return {
+        "rule": (
+            "the authorization key and the dispatch key are different keys: equal "
+            "public keys (equal fingerprints) are refused"
+        ),
+        "refusal_code": code,
+        "equal_public_key_b64u": _AUTH.public_b64u,
+    }
+
+
+def _denied_forms() -> dict[str, Any]:
+    forms = []
+    for ident in (_AUTH, _DISPATCH):
+        raw = base64.urlsafe_b64decode(
+            ident.public_b64u + "=" * (-len(ident.public_b64u) % 4)
+        )
+        for form, value in (
+            ("base64url unpadded", ident.public_b64u),
+            ("base64url padded", base64.urlsafe_b64encode(raw).decode("ascii")),
+            ("standard base64", _std(raw)),
+        ):
+            assert v3.is_denied_identity_key(value), form
+            forms.append({"form": form, "value": value, "denied": True})
+    other = _b64u(ed.public_key(bytes(range(64, 96))))
+    assert not v3.is_denied_identity_key(other)
+    forms.append({"form": "an unrelated key", "value": other, "denied": False})
+    return {"forms": forms}
+
+
+def _facts_schema_vectors(facts: dict[str, Any]) -> dict[str, Any]:
+    v3.check_execution_facts(facts)
+    refused = []
+
+    def refuse(reason: str, bad: Any) -> None:
+        refused.append(
+            {
+                "reason": reason,
+                "body": bad,
+                "code": _code(lambda: v3.check_execution_facts(bad)),
+            }
+        )
+
+    missing = dict(facts)
+    del missing["plan_id"]
+    refuse("a missing key", missing)
+    refuse("an unknown key", {**facts, "surprise": 1})
+    refuse("a float sequence", {**facts, "execution_sequence": 7.0})
+    refuse("a boolean attempt_no", {**facts, "attempt_no": True})
+    refuse("an empty string fact", {**facts, "rollout_ref": ""})
+    refuse("a zero attempt_no", {**facts, "attempt_no": 0})
+    refuse("not a mapping", [facts])
+    return {
+        "note": (
+            "The `execution_facts` object CP's `resolve` returns. The facts are NOT "
+            "signed by Control; in transit they rest on CP's response signature "
+            "(the v1/v2 response message signs only the body sha), and they are "
+            "non-authorizing: consume re-derives everything under locks. This "
+            "closed schema is the only thing fixing what they are."
+        ),
+        "schema": dict(v3.EXECUTION_FACTS_SCHEMA),
+        "ok": facts,
+        "refused": refused,
     }
 
 
@@ -518,6 +663,9 @@ def _execution_facts_vectors(authorization: Any, dispatch: Any) -> dict[str, Any
         "authorization_envelope": authorization.as_mapping(),
         "dispatch_envelope": dispatch.as_mapping(),
         "facts": {f: getattr(facts, f) for f in facts.__dataclass_fields__},
+        "resolve_body": _facts_schema_vectors(
+            {f: getattr(facts, f) for f in facts.__dataclass_fields__}
+        ),
     }
 
 
@@ -528,6 +676,7 @@ def build_vectors() -> dict[str, Any]:
         materials = _materials_vectors(snapshot, authorization, dispatch)
         verification = _verification_vectors(snapshot, authorization, dispatch)
         facts = _execution_facts_vectors(authorization, dispatch)
+        key_reuse = _key_reuse_vector(snapshot, authorization)
     digest = v3.authorization_envelope_digest(authorization.as_mapping())
     assert digest == dispatch.statement.authorization_envelope_digest
     assert {_AUTH.public_b64u, _DISPATCH.public_b64u} == set(
@@ -560,8 +709,9 @@ def build_vectors() -> dict[str, Any]:
             "pending_keys": sorted(v3.MATERIALS_PENDING_V2),
             "joined_terms": list(v3.JOINED_TERMS),
             "refusal_codes": list(v3.REFUSAL_CODES),
-            "signature_encoding": "standard base64 of the Ed25519 signature over "
-            "the canonical statement bytes",
+            "signature_encoding": "UNPADDED base64url of the Ed25519 signature over "
+            "the canonical statement bytes (what CP custody emits and the agent "
+            "decodes); the envelope digest covers this spelling",
             "digest": "sha256 over canonical_json(authorization_envelope), spelled "
             "sha256:<hex>; equals dispatch statement.authorization_envelope_digest",
             "contract_check": [
@@ -580,7 +730,9 @@ def build_vectors() -> dict[str, Any]:
             "authorization": _identity_doc(_AUTH, auth_mod.AUTHORIZATION_PURPOSE),
             "dispatch": _identity_doc(_DISPATCH, dispatch_mod.DISPATCH_PURPOSE),
         },
+        "key_reuse": key_reuse,
         "denied_identity_keys": {
+            **_denied_forms(),
             "reason": (
                 "the matching private seeds sit in the public vector builder; these "
                 "public keys authenticate nobody and are refused as a pinned "

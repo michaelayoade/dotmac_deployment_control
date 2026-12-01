@@ -105,7 +105,12 @@ def _security() -> _Security:
 
 @dataclass(frozen=True, slots=True)
 class FoundationExecutionContextV1:
-    """Control-owned part of CP's independently observed V3 execution context.
+    """Control-owned part of CP's V3 execution context.
+
+    From a19 a resolve serves these facts derived from Control's stored
+    authorization and dispatch (`execution_context_facts`); they are Control's
+    stored-pair consistency facts, not an independent live observation, and are
+    unsigned by Control (CP's response signature carries them in transit).
 
     Controller and host facts are checked by CP/F2; Control cannot read their
     owners' databases and therefore does not accept them as Control evidence.

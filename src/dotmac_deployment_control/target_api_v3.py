@@ -45,12 +45,17 @@ from dotmac_deployment_control.digests import (
     canonical_json,
     is_canonical_digest,
 )
+from dotmac_deployment_control.dispatch_envelope import (
+    DispatchStatementV1,
+    _authorization_projection,
+    _dispatch_authorization_projection,
+)
 from dotmac_deployment_control.ports import DeploymentControlError
 from dotmac_deployment_control.target_api import (
     MATERIALS_PENDING,
     TargetApiError,
     _check_materials,
-    b64u_decode,
+    _key_bytes,
 )
 
 CONTRACT_NAME_V3: Final = "dotmac.target_api/3"
@@ -76,10 +81,19 @@ AUTHORIZATION_KEY: Final = "authorization_envelope"
 #: Present exactly when `pending` is True: v1's pending keys plus the envelope.
 MATERIALS_PENDING_V2: Final = MATERIALS_PENDING | {AUTHORIZATION_KEY}
 
-#: Terms the dispatch statement COPIES from the authorization it binds
-#: (`dispatch_envelope.issue_dispatch_envelope`). They are signed under two
-#: separate keys, so a disagreement means a mismatched pair.
+#: The 18 terms the dispatch statement binds to its authorization, in the order
+#: of Control's own `_authorization_projection` /
+#: `_dispatch_authorization_projection` pair (the one the agent's
+#: `verify_dispatch_envelope` and the recovery validator use). The join compares
+#: those projections over a PARSED `DispatchStatementV1`, so the list below is
+#: documentation that a test pins to the projection's length, never a second source.
 JOINED_TERMS: Final = (
+    "authorization_id",
+    "authorization_plan_id",
+    "authorization_control_version",
+    "authorization_key_id",
+    "authorization_public_key_fingerprint",
+    "authorization_envelope_digest",
     "execution_sequence",
     "rollout_ref",
     "target_id",
@@ -88,6 +102,7 @@ JOINED_TERMS: Final = (
     "environment",
     "operation",
     "release_ref",
+    "authorized_images",
     "plan_digest",
     "descriptor_digest",
     "execution_plan_digest",
@@ -102,6 +117,7 @@ REFUSAL_CODES: Final = (
     "authorization_id_mismatch",
     "authorization_plan_mismatch",
     "authorization_term_mismatch",
+    "dispatch_statement_malformed",
 )
 
 
@@ -116,16 +132,57 @@ DENIED_IDENTITY_KEYS_B64U: Final = frozenset(
     }
 )
 _DENIED_IDENTITY_RAW: Final = frozenset(
-    b64u_decode(k) for k in DENIED_IDENTITY_KEYS_B64U
+    raw for k in DENIED_IDENTITY_KEYS_B64U if (raw := _key_bytes(k)) is not None
 )
 
 
-def is_denied_identity_key(public_key_b64u: str) -> bool:
-    """True for a published vector identity key (unpadded base64url)."""
-    try:
-        return b64u_decode(public_key_b64u) in _DENIED_IDENTITY_RAW
-    except (TargetApiError, ValueError):
-        return False
+def is_denied_identity_key(public_key: str) -> bool:
+    """True for a published vector identity key in ANY accepted spelling.
+
+    Decodes with the same `_key_bytes` as `target_api.is_denied_public_key`:
+    unpadded or padded base64url, or standard base64.
+    """
+    raw = _key_bytes(public_key) if isinstance(public_key, str) else None
+    return raw in _DENIED_IDENTITY_RAW
+
+
+#: The execution facts a CP `resolve` response carries (Control a19). Pinned here
+#: because the v1/v2 response signature covers only the body's sha: CP signs the
+#: body, so this closed schema is the only thing fixing what the facts ARE.
+EXECUTION_FACTS_SCHEMA: Final = {
+    "product_code": "str",
+    "environment": "str",
+    "target_id": "str",
+    "target_ref": "str",
+    "operation": "str",
+    "release_ref": "str",
+    "rollout_ref": "str",
+    "plan_id": "str",
+    "approval_decision_ref": "str",
+    "control_plan_digest": "str",
+    "execution_sequence": "int",
+    "attempt_no": "int",
+}
+
+
+def check_execution_facts(body: object) -> None:
+    """Exact keys, exact JSON types (a bool or float is never an int), no empties."""
+    if not isinstance(body, Mapping) or set(body) != set(EXECUTION_FACTS_SCHEMA):
+        raise TargetApiError(
+            "execution facts are exactly the pinned keys", "execution_facts_shape"
+        )
+    for key, kind in EXECUTION_FACTS_SCHEMA.items():
+        value = body[key]
+        if kind == "str":
+            ok = isinstance(value, str) and bool(value)
+        else:
+            ok = type(value) is int and value >= 1
+        if not ok:
+            raise TargetApiError(
+                f"execution fact {key} is a "
+                + ("non-empty string" if kind == "str" else "positive integer"),
+                "execution_facts_shape",
+            )
 
 
 def vector_bytes_v3() -> bytes:
@@ -206,12 +263,21 @@ def check_authorization_join(
             "authorization_plan_id",
             "authorization_plan_mismatch",
         )
-    for term in JOINED_TERMS:
-        if dispatch_statement.get(term) != getattr(signed, term):
-            raise TargetApiError(
-                f"the authorization's {term} differs from the dispatch statement's",
-                "authorization_term_mismatch",
-            )
+    try:
+        statement = DispatchStatementV1.parse(dispatch_statement)
+    except DeploymentControlError as exc:
+        raise TargetApiError(
+            f"the dispatch statement does not parse strictly: {exc}",
+            "dispatch_statement_malformed",
+        ) from None
+    if _authorization_projection(parsed) != _dispatch_authorization_projection(
+        statement
+    ):
+        raise TargetApiError(
+            "the dispatch statement does not bind this exact authorization "
+            "(a joined term differs)",
+            "authorization_term_mismatch",
+        )
     return parsed
 
 
@@ -234,6 +300,7 @@ __all__ = [
     "AUTHORIZATION_KEY",
     "CONTRACT_NAME_V3",
     "DENIED_IDENTITY_KEYS_B64U",
+    "EXECUTION_FACTS_SCHEMA",
     "EXTENDS",
     "JOINED_TERMS",
     "MATERIALS_PENDING_V2",
@@ -242,6 +309,7 @@ __all__ = [
     "VECTORS_RESOURCE_V3",
     "authorization_envelope_digest",
     "check_authorization_join",
+    "check_execution_facts",
     "check_materials_shape_v2",
     "is_denied_identity_key",
     "vector_bytes_v3",

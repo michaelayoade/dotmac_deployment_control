@@ -31,6 +31,7 @@ from dotmac_deployment_control.attestation_trust_registry import (
     resolve_admission_root,
 )
 from dotmac_deployment_control.digests import (
+    AuthorizationEnvelopeDigestV1,
     PublicKeyFingerprintV1,
     compute_host_admission_context_digest,
     compute_host_admission_presentation_digest,
@@ -248,7 +249,11 @@ class HostAdmissionVerificationContextV1:
     #: control_plan_digest, ...), derived from Control's stored authorization and
     #: dispatch. Deliberately NOT in `context_digest`: it is a pure function of the
     #: stored pair that `dispatch_envelope_digest` already commits to, and the
-    #: finalizer compares it to the verified pair field by field.
+    #: finalizer compares it to the verified pair field by field. NOT signed by
+    #: Control: in transit its integrity rests on CP's response signature, and it is
+    #: non-authorizing (consume re-derives everything under locks). Foundation's
+    #: "fresh facts" check against it is a stored-pair CONSISTENCY check; liveness
+    #: (revocation, supersession, cancel) is enforced only at consume.
     execution_facts: FoundationExecutionContextV1
 
 
@@ -462,6 +467,17 @@ def _require_stored_dispatch(
 def _execution_facts(
     dispatch: _StoredDispatchCoordinate,
 ) -> FoundationExecutionContextV1:
+    # As consume does: the stored dispatch must name THIS stored authorization.
+    if (
+        AuthorizationEnvelopeDigestV1.over_bytes(
+            dispatch.authorization.canonical_bytes
+        ).canonical
+        != dispatch.dispatch.statement.authorization_envelope_digest
+    ):
+        raise _refuse(
+            HostAdmissionRefusalCode.DISPATCH_MISMATCH,
+            "the stored dispatch does not name the stored authorization",
+        )
     try:
         return execution_context_facts(dispatch.authorization, dispatch.dispatch)
     except FoundationConsumptionRefusedError as exc:

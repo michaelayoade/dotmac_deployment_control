@@ -92,8 +92,13 @@ def test_verification_vectors_replay_with_pinned_identities() -> None:
         builder._identity(builder._AUTH.key_id, bytes(range(1, 33))),
         auth_mod.AUTHORIZATION_PURPOSE,
     )
+    other_d = builder._Verifier(
+        builder._identity(builder._DISPATCH.key_id, bytes(range(2, 34))),
+        dispatch_mod.DISPATCH_PURPOSE,
+    )
     for case in _V["verification"]["cases"]:
         pin = av if case["authorization_pin"] == "vector" else other
+        dpin = dv if case["dispatch_pin"] == "vector" else other_d
         at = datetime.strptime(case["at"], "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=builder.UTC
         )
@@ -105,7 +110,7 @@ def test_verification_vectors_replay_with_pinned_identities() -> None:
                 case["dispatch_envelope"],
                 authorization_envelope=case["authorization_envelope"],
                 authorization_verifier=pin,
-                dispatch_verifier=dv,
+                dispatch_verifier=dpin,
                 at=at,
             )
             got = {"ok": True}
@@ -162,3 +167,68 @@ def test_no_credential_shaped_literal_sits_in_the_v3_file() -> None:
     # No estate address: only the loopback repository the contract itself fixes.
     for ip in re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text):
         assert ip == "127.0.0.1", ip
+
+
+def test_the_join_is_the_dispatch_projection_pair() -> None:
+    from dotmac_deployment_control.dispatch_envelope import (
+        _authorization_projection,
+        _dispatch_authorization_projection,
+    )
+
+    pair = _V["pair"]
+    auth = AuthorizationEnvelopeV2.parse(pair["authorization_envelope"])
+    disp = DispatchEnvelopeV1.parse(pair["dispatch_envelope"])
+    assert _authorization_projection(auth) == _dispatch_authorization_projection(
+        disp.statement
+    )
+    assert len(v3.JOINED_TERMS) == len(_authorization_projection(auth))
+
+
+def test_signatures_are_unpadded_base64url() -> None:
+    pair = _V["pair"]
+    for signature in (
+        pair["authorization_envelope"]["signature"],
+        pair["dispatch_envelope"]["signature"],
+    ):
+        assert api.b64u_decode(signature)
+        assert "=" not in signature and "+" not in signature and "/" not in signature
+
+
+def test_denied_identity_key_forms_and_key_reuse() -> None:
+    for item in _V["denied_identity_keys"]["forms"]:
+        assert v3.is_denied_identity_key(item["value"]) is item["denied"], item["form"]
+    assert {i["form"] for i in _V["denied_identity_keys"]["forms"]} >= {
+        "base64url unpadded",
+        "base64url padded",
+        "standard base64",
+    }
+    assert _V["key_reuse"]["refusal_code"] == "dispatch_signer_purpose_reused"
+
+
+def test_resolve_execution_facts_schema_vectors_replay() -> None:
+    body = _V["execution_facts"]["resolve_body"]
+    v3.check_execution_facts(body["ok"])
+    assert body["schema"] == v3.EXECUTION_FACTS_SCHEMA
+    for case in body["refused"]:
+        with pytest.raises(api.TargetApiError) as caught:
+            v3.check_execution_facts(case["body"])
+        assert caught.value.code == case["code"], case["reason"]
+
+
+def test_resolve_refuses_a_stored_dispatch_that_names_another_authorization() -> None:
+    from types import SimpleNamespace
+
+    from dotmac_deployment_control.host_admission_coordinator import (
+        HostAdmissionRefusedError,
+        _execution_facts,
+    )
+
+    pair = _V["pair"]
+    auth = AuthorizationEnvelopeV2.parse(pair["authorization_envelope"])
+    disp = DispatchEnvelopeV1.parse(pair["dispatch_envelope"])
+    with builder._pinned_control_version():
+        facts = _execution_facts(SimpleNamespace(authorization=auth, dispatch=disp))
+    assert facts.plan_id == _V["execution_facts"]["facts"]["plan_id"]
+    other, _ = builder._pair(pair["plan_snapshot"], rollout_ref="rollout-vector-2")
+    with pytest.raises(HostAdmissionRefusedError):
+        _execution_facts(SimpleNamespace(authorization=other, dispatch=disp))

@@ -8,7 +8,7 @@ changes, each called out here.
 ## 0.1.0a19 (declared, unpublished) — the authorization envelope in the target-API materials
 
 Additive. The v1 and v2 contract files and the `/1` materials check are unchanged.
-Design a32551c2 (WP10a sweep, AB9-C); Michael approved Q-W1 and W-WP10a-4.
+Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10a-1..9 (Gate 2 record v287).
 
 - `target_api_v3`: materials schema `dotmac.deploy_target_materials/2` adds the
   pending key `authorization_envelope`, the rollout's `AuthorizationEnvelopeV2`
@@ -30,13 +30,27 @@ Design a32551c2 (WP10a sweep, AB9-C); Michael approved Q-W1 and W-WP10a-4.
   approval_decision_ref, control_plan_digest, execution_sequence, attempt_no),
   derived by `foundation_consumption.execution_context_facts` from the stored
   authorization and dispatch through the function that produces the finalizer's
-  receipt. It is not part of `context_digest` (a pure function of the stored pair
+  receipt, after checking that the stored dispatch names the stored authorization (as consume does). It is not part of `context_digest` (a pure function of the stored pair
   that the dispatch digest already commits to). No table or schema change.
+- Trust in `execution_facts`: they are NOT signed by Control. In transit they rest
+  on CP's response signature (v1/v2 sign only the body sha), and they are
+  non-authorizing: consume re-derives everything under locks and the finalizer
+  compares them to the verified pair. Foundation's fresh-facts check against them is
+  a stored-pair consistency check; liveness (revocation, supersession, cancel) is
+  enforced only at consume. The resolve body schema is pinned in the vectors
+  (`execution_facts.resolve_body`). A consumer calls only `/2` (no `/1` fallback)
+  and refuses before the lease when the envelope is absent.
+- The `/2` join compares Control's own `_authorization_projection` /
+  `_dispatch_authorization_projection` pair over a strictly parsed
+  `DispatchStatementV1` (18 terms, strict types), after the specific-code checks.
+- Signatures in the vectors are unpadded base64url (what CP custody emits and the
+  agent decodes); `is_denied_identity_key` refuses the unpadded, padded and
+  standard spellings.
 - `contract/target_api_v3.json` (the AB9-C vectors; real Ed25519 signatures under
   test-only keys that are listed in `denied_identity_keys` and refused as a pinned
   identity by `is_denied_identity_key`): the signed pair, materials ok/idle/refused,
   the agent's pre-lease verification cases, and the execution-facts vectors.
-  target_api_v3.json sha256 1d39653ca75381078e47fd0957b631deca60275e23d918361f515b183aacf4a6.
+  target_api_v3.json sha256 ecff693f9c9f24409d2b0709cadefce4d61dbbd769ea0848633590e230c210b7.
 - The installed-wheel canary also checks that the v3 file ships.
 
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract
