@@ -2644,6 +2644,16 @@ def canary_target_api_vectors_ship() -> str:
         raise CanaryFailure(
             "the installed request_message does not reproduce the shipped vector"
         )
+    # a19: the v3 file (materials /2, the authorization envelope) ships too.
+    v3 = __import__(f"{IMPORT_NAME}.target_api_v3", fromlist=["target_api_v3"])
+    path_v3 = (package_root / "contract" / "target_api_v3.json").resolve()
+    if not path_v3.is_file() or path_v3.read_bytes() != v3.vector_bytes_v3():
+        raise CanaryFailure(
+            f"{path_v3} is not in the installed distribution or is not what "
+            "vector_bytes_v3() reads: the agent and CP have no a19 vectors to replay"
+        )
+    if json.loads(path_v3.read_bytes()).get("contract") != v3.CONTRACT_NAME_V3:
+        raise CanaryFailure("the shipped a19 vectors are not the v3 contract")
     digest = hashlib.sha256(raw).hexdigest()
     return f"{len(raw)} bytes, sha256 {digest}, at {path}"
 

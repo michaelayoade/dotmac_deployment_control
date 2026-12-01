@@ -5,6 +5,57 @@ follows [Semantic Versioning](https://semver.org). Pre-1.0 (`0.x`, incl. this
 alpha) the surface is still settling — a `0.MINOR` bump may carry breaking
 changes, each called out here.
 
+## 0.1.0a19 (declared, unpublished) — the authorization envelope in the target-API materials
+
+Additive. The v1 and v2 contract files and the `/1` materials check are unchanged.
+Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10a-1..9 (Gate 2 record v287).
+
+- `target_api_v3`: materials schema `dotmac.deploy_target_materials/2` adds the
+  pending key `authorization_envelope`, the rollout's `AuthorizationEnvelopeV2`
+  exactly as stored at `request_rollout`. `check_materials_shape_v2` runs the same
+  structural check as `/1` (one parametrised body) plus the join: the envelope is
+  canonical, its digest equals the signed dispatch statement's
+  `authorization_envelope_digest`, `authorization_id` and `plan_id`
+  (`authorization_plan_id`) agree, and the terms the dispatch copies are equal.
+  Eight closed refusal codes: `authorization_envelope_malformed`,
+  `authorization_envelope_not_canonical`, `authorization_digest_missing`,
+  `authorization_digest_mismatch`, `authorization_id_mismatch`,
+  `authorization_plan_mismatch`, `authorization_term_mismatch`,
+  `dispatch_statement_malformed` (strict parse of the dispatch statement).
+- The envelope is public and signed by the existing authorization identity: no new
+  trust root, key or capability. Signatures and the validity window stay the
+  verifier's checks (agent, Foundation, CP attester).
+- Resolve facts: `HostAdmissionVerificationContextV1` gains `execution_facts`
+  (`FoundationExecutionContextV1`: product_code, environment, target_id,
+  target_ref, operation, release_ref, rollout_ref, plan_id,
+  approval_decision_ref, control_plan_digest, execution_sequence, attempt_no),
+  derived by `foundation_consumption.execution_context_facts` from the stored
+  authorization and dispatch through the function that produces the finalizer's
+  receipt, after checking that the stored dispatch names the stored authorization (as consume does). It is not part of `context_digest` (a pure function of the stored pair
+  that the dispatch digest already commits to). No table or schema change.
+- Trust in `execution_facts`: they are NOT signed by Control. In transit they rest
+  on CP's response signature (v1/v2 sign only the body sha), and they are
+  non-authorizing: consume re-derives everything under locks and the finalizer
+  compares them to the verified pair. Foundation's fresh-facts check against them is
+  a stored-pair consistency check; liveness (revocation, supersession, cancel) is
+  enforced only at consume. The resolve body schema is pinned in the vectors
+  (`execution_facts.resolve_body`). A consumer calls only `/2` (no `/1` fallback)
+  and refuses before the lease when the envelope is absent.
+- The `/2` join compares Control's own `_authorization_projection` /
+  `_dispatch_authorization_projection` pair over a strictly parsed
+  `DispatchStatementV1` (18 terms, strict types), after the specific-code checks.
+- Signatures in the vectors are unpadded base64url (what CP custody emits and the
+  agent decodes); `is_denied_identity_key` refuses the unpadded, padded and
+  standard spellings.
+- `contract/target_api_v3.json` (the AB9-C vectors; real Ed25519 signatures under
+  test-only keys that are listed in `denied_identity_keys` and refused as a pinned
+  identity by `is_denied_identity_key`): the signed pair, materials ok/idle/refused,
+  the agent's pre-lease verification cases, and the execution-facts vectors.
+  target_api_v3.json sha256 7a69eb07227f1e8165997662f1375a50303c7e658d6a87fb36f315c65d80c3f7.
+- The example plan binding carries `secrets_namespace` and `secrets_environment` (required whenever roles are bound); `materials.secrets_naming` pins the derived OpenBao namespace and AppRole names.
+- Every `deploy_binding` in the file is the a19 shape (16 keys: split lease `lease_max_seconds`, `dispatched_job`, `jobs`, `job_binding_names`) and the builder runs `check_deploy_binding` on all of them. The unrelated-key negative control is a denylist value only, never a pin.
+- The installed-wheel canary also checks that the v3 file ships.
+
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract
 
 Additive and off by default: nothing here is reached unless a caller opts in,
