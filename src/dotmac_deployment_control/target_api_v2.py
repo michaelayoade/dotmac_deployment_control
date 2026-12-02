@@ -27,7 +27,7 @@ from importlib import resources
 from typing import Any, Final
 
 from dotmac_deployment_control.digests import is_canonical_digest
-from dotmac_deployment_control.target_api import TargetApiError
+from dotmac_deployment_control.target_api import ENDPOINTS_V2_ADDED, TargetApiError
 
 CONTRACT_NAME_V2: Final = "dotmac.target_api/2"
 VECTORS_RESOURCE_V2: Final = "contract/target_api_v2.json"
@@ -58,7 +58,7 @@ def vector_bytes_v2() -> bytes:
 # ── Routes and bodies ───────────────────────────────────────────────────────
 
 #: v1's table plus one route. The verb of an existing route never changes.
-ENDPOINTS_ADDED: Final = (("POST", "lease/renew", "agent"),)
+ENDPOINTS_ADDED: Final = ENDPOINTS_V2_ADDED
 
 #: `route -> {request, response}`: exact key sets and JSON types. `standing` is a
 #: GET, so its request is the empty body. A key not listed is refused.

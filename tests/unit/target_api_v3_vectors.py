@@ -501,6 +501,127 @@ def _materials_vectors(
     }
 
 
+_LEASE_BODIES = {
+    "lease/acquire": ("POST", b'{"dispatch_run":"run-1","ttl_seconds":900}'),
+    "lease/covers": ("POST", b'{"dispatch_run":"run-1","lease_id":"lease-1"}'),
+    "lease/renew": ("POST", b'{"dispatch_run":"run-1","lease_id":"lease-1"}'),
+    "lease/release": ("POST", b'{"host_mutated":false,"lease_id":"lease-1"}'),
+    "lease/standing": ("GET", b""),
+}
+
+
+def _lease_case(route: str, index: int) -> dict[str, Any]:
+    method, body = _LEASE_BODIES[route]
+    path = api.target_path(_REF, route)
+    nonce = format(0xB6B6B6B6 + index, "032x")
+    message = api.request_message(
+        method=method,
+        path=path,
+        body=body,
+        credential_id=v1_builder._CRED,
+        target_ref=_REF,
+        issued_at=v1_builder._ISSUED,
+        nonce=nonce,
+    )
+    signature = v1_builder._sign(v1_builder._REQUEST_SEED, message)
+    return {
+        "method": method,
+        "path": path,
+        "body_utf8": body.decode(),
+        "credential_id": v1_builder._CRED,
+        "target_ref": _REF,
+        "issued_at": v1_builder._ISSUED,
+        "headers": api.request_headers(
+            credential_id=v1_builder._CRED,
+            target_ref=_REF,
+            issued_at=v1_builder._ISSUED,
+            nonce=nonce,
+            signature_b64u=signature,
+        ),
+    }
+
+
+def _lease_request_vectors() -> dict[str, Any]:
+    """`check_request` admits the v2 lease routes with v1's strictness.
+
+    a19 follow-up: v1's request check knew only the v1 route table, so the agent's
+    `lease/renew` was refused as `bad_path`. The five lease routes are replayed
+    here with the same check CP calls; every refusal v1 pins for a route holds for
+    `lease/renew` too.
+    """
+    ok = []
+    for index, route in enumerate(_LEASE_BODIES):
+        case = _lease_case(route, index)
+        inputs = v1_builder._check_inputs(case)
+        found = v1_builder._run_check(inputs)
+        assert found.route == route
+        ok.append(
+            {
+                "route": route,
+                "inputs": inputs,
+                "coordinates": {
+                    "target_ref": found.target_ref,
+                    "route": found.route,
+                    "dispatch_id": found.dispatch_id,
+                    "credential_id": found.credential_id,
+                    "nonce_ledger_key": found.nonce_ledger_key,
+                    "signed_message_utf8": found.signed_message.decode(),
+                },
+            }
+        )
+    renew = _lease_case("lease/renew", 2)
+    refused = []
+
+    def refuse(name: str, inputs: dict[str, Any]) -> None:
+        refused.append(
+            {
+                "name": name,
+                "inputs": inputs,
+                "code": _code(lambda: v1_builder._run_check(inputs)),
+            }
+        )
+
+    refuse("lease/renew with GET", v1_builder._check_inputs(renew, method="GET"))
+    refuse(
+        "lease/standing with POST",
+        v1_builder._check_inputs(_lease_case("lease/standing", 4), method="POST"),
+    )
+    refuse(
+        "an unknown lease route",
+        v1_builder._check_inputs(
+            renew, raw_path=f"{api.BASE_PATH}/targets/{_REF}/lease/extend"
+        ),
+    )
+    refuse(
+        "lease/renew with a query string",
+        v1_builder._check_inputs(renew, query_string="x=1"),
+    )
+    other = "dotmac-erp-v2/production/host-b"
+    mismatched = v1_builder._check_inputs(renew)
+    mismatched["headers"][api.H_TARGET] = other
+    refuse("lease/renew with a header target that differs from the path", mismatched)
+    refuse(
+        "lease/renew with a credential bound to another target",
+        v1_builder._check_inputs(renew, credential_target_ref=other),
+    )
+    stale = v1_builder._check_inputs(renew, store_now="2026-11-22T10:05:00Z")
+    refuse("lease/renew outside the skew", stale)
+    refuse(
+        "lease/renew with a trailing slash",
+        v1_builder._check_inputs(renew, raw_path=renew["path"] + "/"),
+    )
+    return {
+        "note": (
+            "v1 `ENDPOINTS` is frozen; `ENDPOINTS_V2_ADDED` (lease/renew) is admitted "
+            "by the same `check_request`, `parse_target_path`, `target_path` and "
+            "`check_route`. Bodies are checked by `target_api_v2.check_lease_body`."
+        ),
+        "routes": [list(item) for item in (*api.ENDPOINTS, *api.ENDPOINTS_V2_ADDED)],
+        "ok": ok,
+        "refused": refused,
+    }
+
+
 def _naming(snapshot: dict[str, Any]) -> dict[str, Any]:
     binding = snapshot["deploy_binding"]
     namespace = binding["secrets_namespace"]
@@ -852,6 +973,7 @@ def _document(
             "dispatch": _identity_doc(_DISPATCH, dispatch_mod.DISPATCH_PURPOSE),
         },
         "key_reuse": key_reuse,
+        "lease_requests": _lease_request_vectors(),
         "denied_identity_keys": {
             **_denied_forms(),
             "reason": (

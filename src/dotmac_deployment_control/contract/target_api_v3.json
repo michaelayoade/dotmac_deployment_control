@@ -407,6 +407,360 @@
     "refusal_code": "dispatch_signer_purpose_reused",
     "rule": "the authorization key and the dispatch key are different keys: equal public keys (equal fingerprints) are refused"
   },
+  "lease_requests": {
+    "note": "v1 `ENDPOINTS` is frozen; `ENDPOINTS_V2_ADDED` (lease/renew) is admitted by the same `check_request`, `parse_target_path`, `target_path` and `check_route`. Bodies are checked by `target_api_v2.check_lease_body`.",
+    "ok": [
+      {
+        "coordinates": {
+          "credential_id": "cred-0001",
+          "dispatch_id": null,
+          "nonce_ledger_key": "cred-0001/000000000000000000000000b6b6b6b6",
+          "route": "lease/acquire",
+          "signed_message_utf8": "dotmac.target_request.v1\nPOST\n/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/acquire\n223546450d95073d913415b329c5926f3fb976e65c73d74880df2c3f8db35fbb\ncred-0001\ndotmac-erp-v2/production/host-a\n2026-11-22T10:00:00Z\n000000000000000000000000b6b6b6b6",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"ttl_seconds\":900}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b6",
+            "X-Dotmac-Signature": "Pvs7eM92wlhaPFFjeY_ty0RKWYJnZfLFGc8B6rsK-C2kn0vKiUNsd1iZjTworT-6c6m1uK6miFSJlTWj1JdkBA",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/acquire",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "route": "lease/acquire"
+      },
+      {
+        "coordinates": {
+          "credential_id": "cred-0001",
+          "dispatch_id": null,
+          "nonce_ledger_key": "cred-0001/000000000000000000000000b6b6b6b7",
+          "route": "lease/covers",
+          "signed_message_utf8": "dotmac.target_request.v1\nPOST\n/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/covers\n8be286cc80951d73683989281e9c0793c1a9a601de29397beb1443815bceeb51\ncred-0001\ndotmac-erp-v2/production/host-a\n2026-11-22T10:00:00Z\n000000000000000000000000b6b6b6b7",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b7",
+            "X-Dotmac-Signature": "QsV7jnQ2omrfg3xs_g2p9t7lQ5YziWUpmBVTDZVY-c6mfrZvTNJ4aIJXY5DZS1TzctTdfinwOQqAkg7EzH_4BA",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/covers",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "route": "lease/covers"
+      },
+      {
+        "coordinates": {
+          "credential_id": "cred-0001",
+          "dispatch_id": null,
+          "nonce_ledger_key": "cred-0001/000000000000000000000000b6b6b6b8",
+          "route": "lease/renew",
+          "signed_message_utf8": "dotmac.target_request.v1\nPOST\n/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew\n8be286cc80951d73683989281e9c0793c1a9a601de29397beb1443815bceeb51\ncred-0001\ndotmac-erp-v2/production/host-a\n2026-11-22T10:00:00Z\n000000000000000000000000b6b6b6b8",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "route": "lease/renew"
+      },
+      {
+        "coordinates": {
+          "credential_id": "cred-0001",
+          "dispatch_id": null,
+          "nonce_ledger_key": "cred-0001/000000000000000000000000b6b6b6b9",
+          "route": "lease/release",
+          "signed_message_utf8": "dotmac.target_request.v1\nPOST\n/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/release\n3af68624f5525d81c6adec1d3621983b4c89b4135187940cab5435d666347e76\ncred-0001\ndotmac-erp-v2/production/host-a\n2026-11-22T10:00:00Z\n000000000000000000000000b6b6b6b9",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "inputs": {
+          "body_utf8": "{\"host_mutated\":false,\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b9",
+            "X-Dotmac-Signature": "81IFQhZkGi87aGOaQZHzb21r1dyk23LhPR1VqR4AFH_o6rDbLtNhpsEbcJ8qWH5LnZhSPu1GyiJaRMUalY-1Dg",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/release",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "route": "lease/release"
+      },
+      {
+        "coordinates": {
+          "credential_id": "cred-0001",
+          "dispatch_id": null,
+          "nonce_ledger_key": "cred-0001/000000000000000000000000b6b6b6ba",
+          "route": "lease/standing",
+          "signed_message_utf8": "dotmac.target_request.v1\nGET\n/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/standing\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\ncred-0001\ndotmac-erp-v2/production/host-a\n2026-11-22T10:00:00Z\n000000000000000000000000b6b6b6ba",
+          "target_ref": "dotmac-erp-v2/production/host-a"
+        },
+        "inputs": {
+          "body_utf8": "",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6ba",
+            "X-Dotmac-Signature": "GUsWciUen7GNfbz8pphaU3O-R1x9w4on1mHbEL0Sf-rp-RCXPBMr0Hspl24YRhKTokoTvVBJLPE_h8mv3QMFDQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "GET",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/standing",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "route": "lease/standing"
+      }
+    ],
+    "refused": [
+      {
+        "code": "wrong_verb",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "GET",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "lease/renew with GET"
+      },
+      {
+        "code": "wrong_verb",
+        "inputs": {
+          "body_utf8": "",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6ba",
+            "X-Dotmac-Signature": "GUsWciUen7GNfbz8pphaU3O-R1x9w4on1mHbEL0Sf-rp-RCXPBMr0Hspl24YRhKTokoTvVBJLPE_h8mv3QMFDQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/standing",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "lease/standing with POST"
+      },
+      {
+        "code": "bad_path",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/extend",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "an unknown lease route"
+      },
+      {
+        "code": "query_string",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "x=1",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "lease/renew with a query string"
+      },
+      {
+        "code": "target_mismatch_header_path",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-b"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "lease/renew with a header target that differs from the path"
+      },
+      {
+        "code": "target_mismatch_credential",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-b",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "lease/renew with a credential bound to another target"
+      },
+      {
+        "code": "skew",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew",
+          "store_now": "2026-11-22T10:05:00Z"
+        },
+        "name": "lease/renew outside the skew"
+      },
+      {
+        "code": "bad_path",
+        "inputs": {
+          "body_utf8": "{\"dispatch_run\":\"run-1\",\"lease_id\":\"lease-1\"}",
+          "credential_target_ref": "dotmac-erp-v2/production/host-a",
+          "headers": {
+            "X-Dotmac-Credential-Id": "cred-0001",
+            "X-Dotmac-Issued-At": "2026-11-22T10:00:00Z",
+            "X-Dotmac-Nonce": "000000000000000000000000b6b6b6b8",
+            "X-Dotmac-Signature": "_rh_08B4CccPHiYYz2Zjt16BhGlEP1MrzQziZk-MA2abSvgRgAoJxR2TgmsL30sAIL79S4s5Voj0Kdjjbr31AQ",
+            "X-Dotmac-Target-Ref": "dotmac-erp-v2/production/host-a"
+          },
+          "looked_up_credential_id": "cred-0001",
+          "method": "POST",
+          "query_string": "",
+          "raw_path": "/platform/deploy/target/v1/targets/dotmac-erp-v2/production/host-a/lease/renew/",
+          "store_now": "2026-11-22T10:00:00Z"
+        },
+        "name": "lease/renew with a trailing slash"
+      }
+    ],
+    "routes": [
+      [
+        "GET",
+        "materials",
+        "agent"
+      ],
+      [
+        "POST",
+        "observations",
+        "agent"
+      ],
+      [
+        "POST",
+        "lease/acquire",
+        "agent"
+      ],
+      [
+        "POST",
+        "lease/covers",
+        "agent"
+      ],
+      [
+        "POST",
+        "lease/release",
+        "agent"
+      ],
+      [
+        "GET",
+        "lease/standing",
+        "agent"
+      ],
+      [
+        "POST",
+        "resolve",
+        "bindings"
+      ],
+      [
+        "POST",
+        "consume",
+        "bindings"
+      ],
+      [
+        "GET",
+        "committed/<dispatch_id>",
+        "bindings"
+      ],
+      [
+        "POST",
+        "lease/renew",
+        "agent"
+      ]
+    ]
+  },
   "materials": {
     "added_pending_key": "authorization_envelope",
     "always_keys": [

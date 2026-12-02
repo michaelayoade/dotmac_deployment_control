@@ -33,7 +33,7 @@ from dotmac_kernel.idempotency_models import (
     PlatformIdempotencyRecord,
 )
 from dotmac_kernel.models import Base
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker
 
 import dotmac_deployment_control.host_admission_coordinator as admission_coordinator
@@ -117,16 +117,22 @@ from dotmac_deployment_control.host_admission_coordinator import (
     resolve_host_admission_context,
 )
 from dotmac_deployment_control.host_admission_service import (
+    PRODUCTION_CANDIDATE_AUDIENCE,
     BindTargetHostCommand,
+    HostAdmissionStateRefusalCode,
+    HostAdmissionStateRefusedError,
     SetTargetAdmissionPolicyCommand,
     bind_target_host,
+    is_production_class,
     rotate_target_host,
     set_target_admission_policy,
 )
 from dotmac_deployment_control.models import (
+    DeploymentTarget,
     Rollout,
     RolloutAttempt,
     RolloutAttemptSettlement,
+    TargetAdmissionPolicy,
 )
 from tests.authorization_support import SIGNER, VERIFIER
 from tests.dispatch_support import (
@@ -1621,6 +1627,19 @@ def _installed_host_admission_security() -> Generator[None, None, None]:
     admission_coordinator._reset_host_admission_security_for_tests()
 
 
+def _scope_audience(db: Session, target_id) -> str:  # type: ignore[no-untyped-def]
+    """Slice B: a production-class target carries the production audience."""
+    row = db.get(DeploymentTarget, target_id)
+    assert row is not None
+    return (
+        PRODUCTION_CANDIDATE_AUDIENCE
+        if is_production_class(
+            environment=row.environment, bao_environment=row.bao_environment
+        )
+        else "foundation-candidate"
+    )
+
+
 def _admission_fixture_inputs(
     db: Session, *, operation: str = "deploy"
 ) -> tuple[uuid.UUID, HostAdmissionPresentationV1]:
@@ -1671,7 +1690,7 @@ def _admission_fixture_inputs(
         SetTargetAdmissionPolicyCommand(
             target_id=target.id,
             candidate_root_subject="foundation-release",
-            candidate_audience="foundation-candidate",
+            candidate_audience=_scope_audience(db, target.id),
             installed_audience="foundation-installed",
             expected_foundation_package="dotmac-sub",
             authority="control-test",
@@ -2076,6 +2095,80 @@ class TestAuthenticatedHostAdmission:
             .filter_by(key=presentation.statement.dispatch_id)
             .count()
             == 0
+        )
+
+    @staticmethod
+    def _flip_audience(db: Session, target_id, audience: str) -> None:  # type: ignore[no-untyped-def]
+        """Change the current policy's audience directly in the DB, bypassing the
+        writer (a policy written before Slice B, or by a path around it)."""
+        db.query(TargetAdmissionPolicy).filter_by(target_id=target_id).update(
+            {"candidate_audience": audience}
+        )
+        db.flush()
+
+    def test_resolve_refuses_a_policy_that_left_the_audience_scope(
+        self, db: Session
+    ) -> None:
+        attempt_id, presentation = _admission_fixture_inputs(db)
+        policy = db.query(TargetAdmissionPolicy).one()
+        assert policy.candidate_audience == PRODUCTION_CANDIDATE_AUDIENCE
+        self._flip_audience(db, policy.target_id, "foundation-candidate")
+        with pytest.raises(HostAdmissionStateRefusedError) as caught:
+            resolve_host_admission_context(
+                db, attempt_id=attempt_id, presentation=presentation
+            )
+        assert (
+            caught.value.code is HostAdmissionStateRefusalCode.AUDIENCE_SCOPE_MISMATCH
+        )
+        assert (
+            db.query(PlatformIdempotencyRecord)
+            .filter_by(key=presentation.statement.dispatch_id)
+            .count()
+            == 0
+        )
+
+    def test_admit_refuses_a_policy_changed_after_resolution_and_consumes_nothing(
+        self, db: Session
+    ) -> None:
+        context = _resolve_admission_fixture(db)
+        execution = _execution_for_context(db, context)
+        db.commit()
+        self._flip_audience(db, context.target_id, "foundation-candidate")
+        db.commit()
+        with pytest.raises(HostAdmissionStateRefusedError) as caught:
+            admit_and_consume_host_admission(
+                db,
+                context=context,
+                foreign_evidence=_matching_foreign_evidence(context),
+                execution=execution,
+            )
+        assert (
+            caught.value.code is HostAdmissionStateRefusalCode.AUDIENCE_SCOPE_MISMATCH
+        )
+        assert (
+            db.query(PlatformIdempotencyRecord)
+            .filter_by(key=context.dispatch_id)
+            .count()
+            == 0
+        )
+
+    def test_a_null_bao_environment_production_target_is_still_production_class(
+        self, db: Session
+    ) -> None:
+        # Registration records `prod` for a production environment; clear it to
+        # model a target registered before the column existed.
+        attempt_id, presentation = _admission_fixture_inputs(db)
+        db.execute(
+            text("UPDATE mod_deploy.deployment_targets SET bao_environment = NULL")
+        )
+        policy = db.query(TargetAdmissionPolicy).one()
+        self._flip_audience(db, policy.target_id, "foundation-candidate")
+        with pytest.raises(HostAdmissionStateRefusedError) as caught:
+            resolve_host_admission_context(
+                db, attempt_id=attempt_id, presentation=presentation
+            )
+        assert (
+            caught.value.code is HostAdmissionStateRefusalCode.AUDIENCE_SCOPE_MISMATCH
         )
 
     def test_startup_security_cannot_be_replaced(self) -> None:

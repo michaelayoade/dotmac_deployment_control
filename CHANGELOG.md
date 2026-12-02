@@ -51,10 +51,27 @@ Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10
   test-only keys that are listed in `denied_identity_keys` and refused as a pinned
   identity by `is_denied_identity_key`): the signed pair, materials ok/idle/refused,
   the agent's pre-lease verification cases, and the execution-facts vectors.
-  target_api_v3.json sha256 7a69eb07227f1e8165997662f1375a50303c7e658d6a87fb36f315c65d80c3f7.
+  target_api_v3.json sha256 5b68abdf2969c9f9d4d72059c9db039188d986463dfa6edbeb8ddab0c17e3196.
 - The example plan binding carries `secrets_namespace` and `secrets_environment` (required whenever roles are bound); `materials.secrets_naming` pins the derived OpenBao namespace and AppRole names.
 - Every `deploy_binding` in the file is the a19 shape (16 keys: split lease `lease_max_seconds`, `dispatched_job`, `jobs`, `job_binding_names`) and the builder runs `check_deploy_binding` on all of them. The unrelated-key negative control is a denylist value only, never a pin.
 - The installed-wheel canary also checks that the v3 file ships.
+- Small a19 follow-up (Michael's ruling; still 0.1.0a19, unreleased):
+  - Lease routes: `check_request`, `parse_target_path`, `target_path` and
+    `check_route` now admit the v2 additions (`target_api.ENDPOINTS_V2_ADDED`, i.e.
+    `lease/renew`; `target_api_v2.ENDPOINTS_ADDED` is the same object) with v1's
+    strictness. v1 `ENDPOINTS` and the v1/v2 contract files are byte-unchanged;
+    `lease_requests` in the v3 file replays all five lease routes and the refusals.
+  - DR3/DR5 Slice B (design 21a69998): the target admission-policy writer
+    (`set_/revise_target_admission_policy`) and both admission entry points
+    (`resolve_host_admission_context`, `admit_and_consume_host_admission`) refuse
+    `admission_policy_audience_scope_mismatch` unless a production-class target uses
+    exactly `dotmac-deployment-foundation/production_governed_deploy` and every other
+    target does not. A target is production-class when
+    `(bao_environment or default_secrets_environment(environment)) == "prod"`, so a
+    target registered before `bao_environment` existed (NULL) is classified by its
+    environment (`production` and `prod` map to `prod`). Expand-only: no table,
+    migration or wire change. Revocation is by policy revision, not by rotating an
+    audience suffix: the match is exact, so the audience value cannot be rotated.
 
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract
 

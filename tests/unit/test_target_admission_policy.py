@@ -70,7 +70,7 @@ def _target(db: Session) -> DeploymentTarget:
         target_ref="target-1",
         subject_ref="subject-1",
         product_code="workspace",
-        environment="production",
+        environment="staging",
     )
     db.add(row)
     db.flush()
@@ -226,3 +226,102 @@ def test_policy_projection_drift_and_ambiguous_history_refuse(db: Session) -> No
     with pytest.raises(HostAdmissionStateRefusedError) as ambiguous:
         resolve_current_target_admission_policy(db, target_id=target.id)
     assert ambiguous.value.code is HostAdmissionStateRefusalCode.POLICY_AMBIGUOUS
+
+
+# ── DR3/DR5 Slice B: the audience-scope invariant (21a69998) ────────────────
+
+_PROD_AUDIENCE = "dotmac-deployment-foundation/production_governed_deploy"
+
+
+def _env_target(
+    db: Session, environment: str, bao_environment: str | None
+) -> DeploymentTarget:
+    row = DeploymentTarget(
+        id=uuid4(),
+        target_ref=f"target-{uuid4().hex[:8]}",
+        subject_ref="subject-1",
+        product_code="workspace",
+        environment=environment,
+        bao_environment=bao_environment,
+    )
+    db.add(row)
+    db.flush()
+    bind_target_host(db, BindTargetHostCommand(row.id, "host-one", "control-admin"))
+    return row
+
+
+def _audience_policy(target_id, audience: str):
+    return SetTargetAdmissionPolicyCommand(
+        target_id=target_id,
+        candidate_root_subject="foundation-release",
+        candidate_audience=audience,
+        installed_audience="foundation-installed",
+        expected_foundation_package="dotmac-workspace",
+        authority="control-admin",
+    )
+
+
+@pytest.mark.parametrize(
+    ("environment", "bao_environment", "audience", "allowed"),
+    [
+        # explicit prod
+        ("production", "prod", _PROD_AUDIENCE, True),
+        ("production", "prod", "dotmac-deployment-foundation", False),
+        ("production", "prod", "other-facility/production_governed_deploy", False),
+        # NULL on a production target derives prod (a target registered before the
+        # bao_environment column existed)
+        ("production", None, _PROD_AUDIENCE, True),
+        ("production", None, "dotmac-deployment-foundation", False),
+        ("prod", None, "dotmac-deployment-foundation", False),
+        # staging, explicit and NULL
+        ("staging", "staging", "dotmac-deployment-foundation", True),
+        ("staging", "staging", _PROD_AUDIENCE, False),
+        ("staging", None, "dotmac-deployment-foundation", True),
+        ("staging", None, _PROD_AUDIENCE, False),
+        # an explicit non-prod namespace-env on a production environment wins
+        ("production", "staging", "dotmac-deployment-foundation", True),
+        # an environment with no known default and nothing recorded is not production
+        ("lab", None, "dotmac-deployment-foundation", True),
+        ("lab", None, _PROD_AUDIENCE, False),
+    ],
+)
+def test_the_policy_writer_enforces_the_audience_scope(
+    db: Session,
+    environment: str,
+    bao_environment: str | None,
+    audience: str,
+    allowed: bool,
+) -> None:
+    target = _env_target(db, environment, bao_environment)
+    command = _audience_policy(target.id, audience)
+    if allowed:
+        set_target_admission_policy(db, command)
+        return
+    with pytest.raises(HostAdmissionStateRefusedError) as caught:
+        set_target_admission_policy(db, command)
+    assert caught.value.code is HostAdmissionStateRefusalCode.AUDIENCE_SCOPE_MISMATCH
+    assert caught.value.code.value == "admission_policy_audience_scope_mismatch"
+    assert db.query(TargetAdmissionPolicy).filter_by(target_id=target.id).count() == 0
+
+
+def test_revising_a_policy_cannot_leave_the_audience_scope(db: Session) -> None:
+    target = _env_target(db, "production", None)
+    set_target_admission_policy(db, _audience_policy(target.id, _PROD_AUDIENCE))
+    with pytest.raises(HostAdmissionStateRefusedError) as caught:
+        revise_target_admission_policy(
+            db, _audience_policy(target.id, "dotmac-deployment-foundation")
+        )
+    assert caught.value.code is HostAdmissionStateRefusalCode.AUDIENCE_SCOPE_MISMATCH
+    current = resolve_current_target_admission_policy(db, target_id=target.id)
+    assert current.candidate_audience == _PROD_AUDIENCE
+
+
+def test_admission_re_checks_the_audience_scope_at_resolve_and_admit() -> None:
+    """Both admission entry points call the same check (behavioural tests of each
+    refusal are in test_deployment_control_intent.py)."""
+    from pathlib import Path
+
+    import dotmac_deployment_control.host_admission_coordinator as coordinator
+
+    source = Path(coordinator.__file__).read_text()
+    assert source.count("require_audience_scope(") == 2

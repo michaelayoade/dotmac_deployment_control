@@ -30,6 +30,7 @@ from dotmac_deployment_control.models import (
     TargetHostAssociationClosure,
 )
 from dotmac_deployment_control.ports import TransitionRefusedError
+from dotmac_deployment_control.target_api import default_secrets_environment
 
 
 class HostAdmissionStateRefusalCode(StrEnum):
@@ -42,6 +43,7 @@ class HostAdmissionStateRefusalCode(StrEnum):
     POLICY_DRIFT = "target_admission_policy_projection_drift"
     POLICY_ALREADY_SET = "target_admission_policy_already_set"
     MALFORMED = "target_admission_state_malformed"
+    AUDIENCE_SCOPE_MISMATCH = "admission_policy_audience_scope_mismatch"
 
 
 class HostAdmissionStateRefusedError(TransitionRefusedError):
@@ -49,6 +51,60 @@ class HostAdmissionStateRefusedError(TransitionRefusedError):
         self.code = code
         self.detail = detail
         super().__init__(f"{code.value}: {detail}")
+
+
+#: The candidate audience that only a Starter lane holding a verified, Michael-signed
+#: DrillClearance can render (DR3/DR5 design 21a69998, §0 and Slice B): the
+#: facility name, `/`, and the adoption scope the clearance unblocks.
+PRODUCTION_CANDIDATE_AUDIENCE = (
+    "dotmac-deployment-foundation/production_governed_deploy"
+)
+#: `deployment_targets.bao_environment` value of a production-class target.
+PRODUCTION_BAO_ENVIRONMENT = "prod"
+
+
+def is_production_class(*, environment: str, bao_environment: str | None) -> bool:
+    """A target is production-class when its namespace-env is `prod`.
+
+    The recorded `bao_environment` wins; a target registered before that column
+    existed (NULL) derives it from its environment exactly as registration would
+    (`default_secrets_environment`: `production` and `prod` map to `prod`). An
+    environment with no known default and no recorded value is not production-class.
+    """
+    return (
+        bao_environment or default_secrets_environment(environment)
+    ) == PRODUCTION_BAO_ENVIRONMENT
+
+
+def require_audience_scope(
+    *,
+    target_ref: str,
+    environment: str,
+    bao_environment: str | None,
+    candidate_audience: str,
+) -> None:
+    """The audience-scope invariant (DR3/DR5 Slice B), expand-only, no wire change.
+
+    A production-class target (`is_production_class`) must use exactly the
+    production audience; every other target must not. Without this a typed
+    ordinary audience on a production target would let an ordinary a2 candidate
+    envelope past the drill gate. Refused with
+    `admission_policy_audience_scope_mismatch`.
+    """
+    production_target = is_production_class(
+        environment=environment, bao_environment=bao_environment
+    )
+    production_audience = candidate_audience == PRODUCTION_CANDIDATE_AUDIENCE
+    if production_target != production_audience:
+        raise HostAdmissionStateRefusedError(
+            HostAdmissionStateRefusalCode.AUDIENCE_SCOPE_MISMATCH,
+            f"target {target_ref!r} "
+            + (
+                "is production-class and needs the production audience"
+                if production_target
+                else "is not production-class and may not use the production audience"
+            ),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -491,7 +547,13 @@ def _new_policy(
 def set_target_admission_policy(
     db: Session, command: SetTargetAdmissionPolicyCommand
 ) -> UUID:
-    lock_target(db, command.target_id)
+    target = lock_target(db, command.target_id)
+    require_audience_scope(
+        target_ref=target.target_ref,
+        environment=target.environment,
+        bao_environment=target.bao_environment,
+        candidate_audience=_validated_policy_values(command)[1],
+    )
     association = require_current_target_host_locked(db, command.target_id)
     open_rows = _open_policies(db, command.target_id)
     pointer = _current_policy_pointer(db, command.target_id)
@@ -520,7 +582,13 @@ def set_target_admission_policy(
 def revise_target_admission_policy(
     db: Session, command: SetTargetAdmissionPolicyCommand
 ) -> UUID:
-    lock_target(db, command.target_id)
+    target = lock_target(db, command.target_id)
+    require_audience_scope(
+        target_ref=target.target_ref,
+        environment=target.environment,
+        bao_environment=target.bao_environment,
+        candidate_audience=_validated_policy_values(command)[1],
+    )
     association = require_current_target_host_locked(db, command.target_id)
     current = require_current_target_admission_policy_locked(db, command.target_id)
     when = _control_now()

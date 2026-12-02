@@ -135,9 +135,11 @@ from dotmac_deployment_control.foundation_consumption import (
     _reset_foundation_consumption_security_for_tests,
 )
 from dotmac_deployment_control.host_admission_service import (
+    PRODUCTION_CANDIDATE_AUDIENCE,
     BindTargetHostCommand,
     SetTargetAdmissionPolicyCommand,
     bind_target_host,
+    is_production_class,
     revise_target_admission_policy,
     revoke_target_admission_policy,
     revoke_target_host,
@@ -3284,7 +3286,7 @@ def _seed_host_admission_coordinate(
             SetTargetAdmissionPolicyCommand(
                 target_id=target_id,
                 candidate_root_subject=candidate_subject,
-                candidate_audience="foundation-candidate",
+                candidate_audience=_candidate_audience_for(db, target_id),
                 installed_audience="foundation-installed",
                 expected_foundation_package="dotmac-sub",
                 authority="platform-test",
@@ -3399,7 +3401,7 @@ def _mutate_host_admission_coordinate(
             SetTargetAdmissionPolicyCommand(
                 target_id=target_id,
                 candidate_root_subject=candidate_subject,
-                candidate_audience="foundation-candidate",
+                candidate_audience=_candidate_audience_for(db, target_id),
                 installed_audience="foundation-installed",
                 expected_foundation_package="dotmac-other",
                 authority="platform-race-test",
@@ -3462,6 +3464,19 @@ def _mutate_host_admission_coordinate(
         )
         return
     raise AssertionError(f"unknown mutation {mutation!r}")
+
+
+def _candidate_audience_for(db: Session, target_id: uuid.UUID) -> str:
+    """Slice B: a production-class target must carry the production audience."""
+    target = db.get(DeploymentTarget, target_id)
+    assert target is not None
+    return (
+        PRODUCTION_CANDIDATE_AUDIENCE
+        if is_production_class(
+            environment=target.environment, bao_environment=target.bao_environment
+        )
+        else "foundation-candidate"
+    )
 
 
 def _foundation_execution_for_context(
