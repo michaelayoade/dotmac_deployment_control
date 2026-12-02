@@ -70,6 +70,7 @@ def test_every_published_version_is_recorded() -> None:
         "0.1.0a16",
         "0.1.0a17",
         "0.1.0a18",
+        "0.1.0a19",
     ], versions
 
 
@@ -133,7 +134,7 @@ def test_the_floor_is_derived_from_the_recorded_coordinates() -> None:
     """a3 bounds the floor even though it may never be pinned: it EXISTS, and a
     floor that skipped it would let the next release collide with bytes that are
     permanently on the index."""
-    assert release_guard.published_floor() == "0.1.0a18"
+    assert release_guard.published_floor() == "0.1.0a19"
 
 
 def test_the_unpinnable_version_is_refused_by_name_not_only_by_the_floor() -> None:
@@ -147,17 +148,17 @@ def test_the_next_version_would_be_admitted() -> None:
     """POSITIVE CONTROL. Without it every refusal below is equally consistent
     with a guard that refuses everything.
 
-    a19 rather than a18, as of the change that recorded a18's coordinates. a18
+    a20 rather than a19, as of the change that recorded a19's coordinates. a19
     is now PUBLISHED, so the guard is required to refuse it; leaving the control
-    on a18 would assert that this repository may re-upload a name that already
+    on a19 would assert that this repository may re-upload a name that already
     exists — the exact hazard the floor is for.
 
     The two moves are one change because the floor is DERIVED from
-    `docs/published-versions.json`: recording a18 there raises the floor, and a
+    `docs/published-versions.json`: recording a19 there raises the floor, and a
     control left behind the floor is a control asserting the opposite of what
     the floor says.
     """
-    assert release_guard.refusals("dotmac-deployment-control", "0.1.0a19") == []
+    assert release_guard.refusals("dotmac-deployment-control", "0.1.0a20") == []
 
 
 def test_the_positive_control_tracks_the_floor_rather_than_a_literal() -> None:
@@ -430,6 +431,50 @@ def test_a18_records_independent_verification_and_bounded_adoption() -> None:
         assert obligation in a18["adoption_note"], obligation
 
 
+def test_a19_records_independent_verification_and_bounded_adoption() -> None:
+    """The release record separates verified bytes from runtime adoption."""
+    a19 = next(r for r in _published()["releases"] if r["version"] == "0.1.0a19")
+    assert a19["status"] == "released"
+    assert a19["pinnable"] is True
+    assert a19["release_run"] == "46870119656"
+    assert a19["verify_run"] == "46871149877"
+    assert a19["peeled_commit"] == "adc09cbb74247072fefc8efa6c1ff15e41606409"
+    assert a19["tag_object"] == "5b5b52bb8b3dcec06b9a83b8b2e95deb8b7d425f"
+    assert a19["sha256"] == {
+        "dotmac_deployment_control-0.1.0a19-py3-none-any.whl": (
+            "cf2d7918bc46660dc208b4a0374d136e412e64b38bc2dbaeaf2533f08f3fec9c"
+        ),
+        "dotmac_deployment_control-0.1.0a19.tar.gz": (
+            "d60141dd231f1b1bf29da93701ab9babef83ae68a3e00094c7b15aa387567ddf"
+        ),
+    }
+    assert a19["declared_kernel_floor"] == ">=0.1.0a100"
+    for evidence in (
+        "build run 46870119656",
+        "INDEPENDENT verify run 46871149877",
+        "all seven properties",
+        "exact filename",
+        "sha256",
+        "clean dependency-complete read-only consumer",
+        "installed and imported",
+        "16 installed-artifact behavioural canaries",
+        "tag_once.py",
+        "recorder then opened PR #80",
+        "No rebuild or repeat upload",
+    ):
+        assert evidence in a19["release_run_note"], evidence
+    for obligation in (
+        "RELEASE ELIGIBILITY, NOT A RUNTIME ADOPTION CLAIM",
+        "contract/target_api_v3.json",
+        "exact verified wheel",
+        "a18 remains immutable release history",
+        "does not activate an issuer",
+        "prove Lane 3",
+        "allocate a Foundation successor",
+    ):
+        assert obligation in a19["adoption_note"], obligation
+
+
 def test_a4_carries_the_superseding_disposition_in_four_named_terms() -> None:
     """MICHAEL'S RULING, 2026-08-30, recorded in the exact terms he gave.
 
@@ -521,7 +566,7 @@ def test_a4_is_refused_by_name_as_well_as_by_the_floor() -> None:
     assert len(problems) >= 2, problems
     assert "UNPINNABLE" in problems[0], problems
     assert "UNADOPTABLE" in problems[0], problems
-    assert any("not greater than 0.1.0a18" in p for p in problems), problems
+    assert any("not greater than 0.1.0a19" in p for p in problems), problems
 
 
 def test_attempting_the_inherited_version_is_refused() -> None:
@@ -533,7 +578,7 @@ def test_attempting_the_inherited_version_is_refused() -> None:
     make by accident.
     """
     problems = release_guard.refusals("dotmac-deployment-control", "0.1.0a2")
-    assert problems and "not greater than 0.1.0a18" in problems[0], problems
+    assert problems and "not greater than 0.1.0a19" in problems[0], problems
     assert not any("UNPINNABLE" in p for p in problems), (
         "a2 is pinnable and Vendor Control Plane depends on it; refusing it as "
         "unpinnable would be a different and wrong statement"
@@ -561,6 +606,7 @@ def test_attempting_the_inherited_version_is_refused() -> None:
         "0.1.0a16",
         "0.1.0a17",
         "0.1.0a18",
+        "0.1.0a19",
         "0.0.9a99",
         "0.1.0a0",
     ],
@@ -569,9 +615,9 @@ def test_nothing_at_or_below_the_floor_is_admitted(version: str) -> None:
     assert release_guard.refusals("dotmac-deployment-control", version)
 
 
-@pytest.mark.parametrize("version", ["0.1.0a19", "0.2.0a1", "1.0.0a1"])
+@pytest.mark.parametrize("version", ["0.1.0a20", "0.2.0a1", "1.0.0a1"])
 def test_anything_above_the_floor_is_admitted(version: str) -> None:
-    """`0.1.0a19` is the one that matters: lexicographically it sorts BELOW
+    """`0.1.0a20` is the one that matters: lexicographically it sorts BELOW
     `0.1.0a2`, so a string comparison here would refuse a double-digit alpha
     forever."""
     assert release_guard.refusals("dotmac-deployment-control", version) == []
@@ -883,7 +929,7 @@ def test_a5_is_refused_by_name_as_well_as_by_the_floor() -> None:
     assert len(problems) >= 2, problems
     assert "UNPINNABLE" in problems[0], problems
     assert "UNSUITABLE FOR NEW ADOPTION" in problems[0], problems
-    assert any("not greater than 0.1.0a18" in p for p in problems), problems
+    assert any("not greater than 0.1.0a19" in p for p in problems), problems
 
 
 # ── a6: the first release whose declared floor is itself proven ─────────────
