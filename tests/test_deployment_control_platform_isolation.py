@@ -135,11 +135,11 @@ from dotmac_deployment_control.foundation_consumption import (
     _reset_foundation_consumption_security_for_tests,
 )
 from dotmac_deployment_control.host_admission_service import (
-    PRODUCTION_BAO_ENVIRONMENT,
     PRODUCTION_CANDIDATE_AUDIENCE,
     BindTargetHostCommand,
     SetTargetAdmissionPolicyCommand,
     bind_target_host,
+    is_production_class,
     revise_target_admission_policy,
     revoke_target_admission_policy,
     revoke_target_host,
@@ -3472,7 +3472,9 @@ def _candidate_audience_for(db: Session, target_id: uuid.UUID) -> str:
     assert target is not None
     return (
         PRODUCTION_CANDIDATE_AUDIENCE
-        if target.bao_environment == PRODUCTION_BAO_ENVIRONMENT
+        if is_production_class(
+            environment=target.environment, bao_environment=target.bao_environment
+        )
         else "foundation-candidate"
     )
 

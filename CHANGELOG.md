@@ -64,11 +64,14 @@ Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10
   - DR3/DR5 Slice B (design 21a69998): the target admission-policy writer
     (`set_/revise_target_admission_policy`) and both admission entry points
     (`resolve_host_admission_context`, `admit_and_consume_host_admission`) refuse
-    `admission_policy_audience_scope_mismatch` unless a production-class target
-    (`bao_environment == "prod"`) uses exactly
-    `dotmac-deployment-foundation/production_governed_deploy` and every other target
-    (including one with no recorded `bao_environment`) does not. Expand-only: no
-    table, migration or wire change.
+    `admission_policy_audience_scope_mismatch` unless a production-class target uses
+    exactly `dotmac-deployment-foundation/production_governed_deploy` and every other
+    target does not. A target is production-class when
+    `(bao_environment or default_secrets_environment(environment)) == "prod"`, so a
+    target registered before `bao_environment` existed (NULL) is classified by its
+    environment (`production` and `prod` map to `prod`). Expand-only: no table,
+    migration or wire change. Revocation is by policy revision, not by rotating an
+    audience suffix: the match is exact, so the audience value cannot be rotated.
 
 ## 0.1.0a18 (published 2026-11-25) — build-once generic deploy contract
 

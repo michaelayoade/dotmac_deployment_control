@@ -30,6 +30,7 @@ from dotmac_deployment_control.models import (
     TargetHostAssociationClosure,
 )
 from dotmac_deployment_control.ports import TransitionRefusedError
+from dotmac_deployment_control.target_api import default_secrets_environment
 
 
 class HostAdmissionStateRefusalCode(StrEnum):
@@ -62,20 +63,37 @@ PRODUCTION_CANDIDATE_AUDIENCE = (
 PRODUCTION_BAO_ENVIRONMENT = "prod"
 
 
+def is_production_class(*, environment: str, bao_environment: str | None) -> bool:
+    """A target is production-class when its namespace-env is `prod`.
+
+    The recorded `bao_environment` wins; a target registered before that column
+    existed (NULL) derives it from its environment exactly as registration would
+    (`default_secrets_environment`: `production` and `prod` map to `prod`). An
+    environment with no known default and no recorded value is not production-class.
+    """
+    return (
+        bao_environment or default_secrets_environment(environment)
+    ) == PRODUCTION_BAO_ENVIRONMENT
+
+
 def require_audience_scope(
-    *, target_ref: str, bao_environment: str | None, candidate_audience: str
+    *,
+    target_ref: str,
+    environment: str,
+    bao_environment: str | None,
+    candidate_audience: str,
 ) -> None:
     """The audience-scope invariant (DR3/DR5 Slice B), expand-only, no wire change.
 
-    A production-class target (`bao_environment == "prod"`) must use exactly the
-    production audience; every other target (a different or unset namespace-env)
-    must not. Without this a typed ordinary audience on a production target would
-    let an ordinary a2 candidate envelope past the drill gate. Refused with
-    `admission_policy_audience_scope_mismatch`. A target with no recorded
-    `bao_environment` is NOT production-class (nothing marks it so) and so may not
-    carry the production audience either.
+    A production-class target (`is_production_class`) must use exactly the
+    production audience; every other target must not. Without this a typed
+    ordinary audience on a production target would let an ordinary a2 candidate
+    envelope past the drill gate. Refused with
+    `admission_policy_audience_scope_mismatch`.
     """
-    production_target = bao_environment == PRODUCTION_BAO_ENVIRONMENT
+    production_target = is_production_class(
+        environment=environment, bao_environment=bao_environment
+    )
     production_audience = candidate_audience == PRODUCTION_CANDIDATE_AUDIENCE
     if production_target != production_audience:
         raise HostAdmissionStateRefusedError(
@@ -532,6 +550,7 @@ def set_target_admission_policy(
     target = lock_target(db, command.target_id)
     require_audience_scope(
         target_ref=target.target_ref,
+        environment=target.environment,
         bao_environment=target.bao_environment,
         candidate_audience=_validated_policy_values(command)[1],
     )
@@ -566,6 +585,7 @@ def revise_target_admission_policy(
     target = lock_target(db, command.target_id)
     require_audience_scope(
         target_ref=target.target_ref,
+        environment=target.environment,
         bao_environment=target.bao_environment,
         candidate_audience=_validated_policy_values(command)[1],
     )

@@ -564,6 +564,7 @@ def resolve_host_admission_context(
     policy = resolve_current_target_admission_policy_unlocked(db, target.id)
     require_audience_scope(
         target_ref=target.target_ref,
+        environment=target.environment,
         bao_environment=target.bao_environment,
         candidate_audience=policy.candidate_audience,
     )
@@ -723,6 +724,7 @@ def admit_and_consume_host_admission(
     # path that bypassed the writer, still cannot admit.
     require_audience_scope(
         target_ref=target.target_ref,
+        environment=target.environment,
         bao_environment=target.bao_environment,
         candidate_audience=policy.candidate_audience,
     )
