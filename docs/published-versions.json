@@ -433,6 +433,23 @@
       "pinnable": true,
       "release_run_note": "Published once by build run 45582723136 from the exact tip of protected main (b48ebb9f824fa2a63adca33491308431bebd13ab). Build, publish and publisher read-back succeeded. INDEPENDENT verify run 45585825504 returned VERIFIED on all seven properties: both registry-served artifacts were fetched by exact filename and matched the release build by sha256, exactly one wheel and one sdist exist, a clean dependency-complete read-only consumer installed and imported the wheel, and all 16 installed-artifact behavioural canaries passed. Only after verification did tag_once.py write annotated tag object 8a9c712536f56cdb72f551b5e1f57de634d8c937; the recorder then opened PR #77. No rebuild or repeat upload was used for verification or recording.",
       "adoption_note": "RELEASE ELIGIBILITY, NOT A RUNTIME ADOPTION CLAIM: a18 carries the build-once generic deploy contract (deploy-unit descriptor, deploy binding, image policy, legacy-env policy, reconcile rule) and migration dc_0017_deploy_unit_state, as declared in CHANGELOG.md. Consumers must adopt the exact verified wheel through their own protected lock, migration and conformance gates. a17 remains immutable release history. Publication does not activate an issuer, prove Lane 3, allocate a Foundation successor, or close Gate-0 custody/readiness or D16."
+    },
+    {
+      "version": "0.1.0a19",
+      "tag": "dotmac-deployment-control-v0.1.0a19",
+      "tag_object": "5b5b52bb8b3dcec06b9a83b8b2e95deb8b7d425f",
+      "peeled_commit": "adc09cbb74247072fefc8efa6c1ff15e41606409",
+      "release_run": "46870119656",
+      "verify_run": "46871149877",
+      "source_repository": "dotmac_deployment_control",
+      "index": "registry.dotmac.io/api/packages/dotmac/pypi",
+      "status": "released",
+      "sha256": {
+        "dotmac_deployment_control-0.1.0a19-py3-none-any.whl": "cf2d7918bc46660dc208b4a0374d136e412e64b38bc2dbaeaf2533f08f3fec9c",
+        "dotmac_deployment_control-0.1.0a19.tar.gz": "d60141dd231f1b1bf29da93701ab9babef83ae68a3e00094c7b15aa387567ddf"
+      },
+      "supersedes": "0.1.0a18",
+      "declared_kernel_floor": ">=0.1.0a100"
     }
   ],
   "tags_remain_in_source_for": [
