@@ -280,3 +280,39 @@ def test_every_example_binding_meets_the_v2_binding_rules() -> None:
 
     walk(_V)
     assert count >= 1
+
+
+def test_lease_request_vectors_replay_and_renew_is_admitted() -> None:
+    from tests.unit import target_api_vectors as v1_builder
+
+    lease = _V["lease_requests"]
+    assert ["POST", "lease/renew", "agent"] in lease["routes"]
+    assert {c["route"] for c in lease["ok"]} == {
+        "lease/acquire",
+        "lease/covers",
+        "lease/renew",
+        "lease/release",
+        "lease/standing",
+    }
+    for case in lease["ok"]:
+        found = v1_builder._run_check(case["inputs"])
+        assert found.route == case["route"]
+        assert found.nonce_ledger_key == case["coordinates"]["nonce_ledger_key"]
+        assert (
+            found.signed_message.decode() == case["coordinates"]["signed_message_utf8"]
+        )
+    for case in lease["refused"]:
+        with pytest.raises(api.TargetApiError) as caught:
+            v1_builder._run_check(case["inputs"])
+        assert caught.value.code == case["code"], case["name"]
+
+
+def test_v1_routes_are_unchanged_and_renew_has_one_definition() -> None:
+    from dotmac_deployment_control import target_api_v2 as v2
+
+    assert all(route != "lease/renew" for _v, route, _c in api.ENDPOINTS)
+    assert v2.ENDPOINTS_ADDED is api.ENDPOINTS_V2_ADDED
+    assert api.target_path("a/b/c", "lease/renew").endswith("/a/b/c/lease/renew")
+    api.check_route("POST", "lease/renew")
+    with pytest.raises(api.TargetApiError):
+        api.check_route("GET", "lease/renew")

@@ -28,7 +28,8 @@ this module fixes the BYTES that are signed.
   <host_alias>/<route>`: the target ref as THREE path segments, never
   percent-encoded, never a query string (an ASGI server decodes `%2F` before
   routing, which would make the signed path and the routed path differ).
-* **Endpoints and verbs** are the closed table `ENDPOINTS`.
+* **Endpoints and verbs** are the closed table `ENDPOINTS` plus the v2 additions
+  `ENDPOINTS_V2_ADDED` (`lease/renew`).
 * **Materials** `dotmac.deploy_target_materials/1`: the agent acts only on a
   Control-signed, plan-bound dispatch, so the document carries the dispatch
   envelope and the plan snapshot, and every value the plan binds is read from
@@ -82,7 +83,13 @@ ENDPOINTS: Final = (
     ("POST", "consume", "bindings"),
     ("GET", "committed/<dispatch_id>", "bindings"),
 )
-_VERBS: Final = {route: verb for verb, route, _ in ENDPOINTS}
+#: Routes the v2 contract adds (`target_api_v2` re-exports this as
+#: `ENDPOINTS_ADDED`; there is ONE definition). `ENDPOINTS` stays the frozen v1
+#: table the v1 vectors pin; the request check admits both, with identical
+#: strictness (closed route set, fixed verb, same headers, skew and signature
+#: rules), so the agent's `lease/renew` is not refused as an unknown route.
+ENDPOINTS_V2_ADDED: Final = (("POST", "lease/renew", "agent"),)
+_VERBS: Final = {route: verb for verb, route, _ in (*ENDPOINTS, *ENDPOINTS_V2_ADDED)}
 
 MATERIALS_SCHEMA: Final = "dotmac.deploy_target_materials/1"
 #: The four keys every document carries. `pending` is a bool: True means a
@@ -1000,6 +1007,7 @@ __all__ = [
     "DENIED_PUBLIC_KEYS_B64U",
     "DEPLOY_ENV_NAMES",
     "ENDPOINTS",
+    "ENDPOINTS_V2_ADDED",
     "H_CREDENTIAL",
     "H_ISSUED_AT",
     "H_NONCE",

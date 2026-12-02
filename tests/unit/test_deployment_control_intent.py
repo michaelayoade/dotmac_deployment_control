@@ -117,6 +117,8 @@ from dotmac_deployment_control.host_admission_coordinator import (
     resolve_host_admission_context,
 )
 from dotmac_deployment_control.host_admission_service import (
+    PRODUCTION_BAO_ENVIRONMENT,
+    PRODUCTION_CANDIDATE_AUDIENCE,
     BindTargetHostCommand,
     SetTargetAdmissionPolicyCommand,
     bind_target_host,
@@ -124,6 +126,7 @@ from dotmac_deployment_control.host_admission_service import (
     set_target_admission_policy,
 )
 from dotmac_deployment_control.models import (
+    DeploymentTarget,
     Rollout,
     RolloutAttempt,
     RolloutAttemptSettlement,
@@ -1671,7 +1674,14 @@ def _admission_fixture_inputs(
         SetTargetAdmissionPolicyCommand(
             target_id=target.id,
             candidate_root_subject="foundation-release",
-            candidate_audience="foundation-candidate",
+            # Slice B: a production-class target (the default for a production
+            # environment) must carry the production audience.
+            candidate_audience=(
+                PRODUCTION_CANDIDATE_AUDIENCE
+                if db.get(DeploymentTarget, target.id).bao_environment
+                == PRODUCTION_BAO_ENVIRONMENT
+                else "foundation-candidate"
+            ),
             installed_audience="foundation-installed",
             expected_foundation_package="dotmac-sub",
             authority="control-test",

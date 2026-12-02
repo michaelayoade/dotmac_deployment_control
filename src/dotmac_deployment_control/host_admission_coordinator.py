@@ -54,6 +54,7 @@ from dotmac_deployment_control.host_admission import (
 )
 from dotmac_deployment_control.host_admission_service import (
     lock_target,
+    require_audience_scope,
     require_current_target_admission_policy_locked,
     require_current_target_host_locked,
     resolve_current_target_admission_policy_unlocked,
@@ -561,6 +562,11 @@ def resolve_host_admission_context(
 
     association = resolve_current_target_host_unlocked(db, target.id)
     policy = resolve_current_target_admission_policy_unlocked(db, target.id)
+    require_audience_scope(
+        target_ref=target.target_ref,
+        bao_environment=target.bao_environment,
+        candidate_audience=policy.candidate_audience,
+    )
     if policy.host_association_id != association.association_id:
         raise _refuse(
             HostAdmissionRefusalCode.POLICY_HOST_MISMATCH,
@@ -713,6 +719,13 @@ def admit_and_consume_host_admission(
         )
     association = require_current_target_host_locked(db, target.id)
     policy = require_current_target_admission_policy_locked(db, target.id)
+    # Re-checked under the lock: a policy written before the invariant, or by a
+    # path that bypassed the writer, still cannot admit.
+    require_audience_scope(
+        target_ref=target.target_ref,
+        bao_environment=target.bao_environment,
+        candidate_audience=policy.candidate_audience,
+    )
     if (
         association.association_id != context.association_id
         or policy.policy_id != context.policy_id
