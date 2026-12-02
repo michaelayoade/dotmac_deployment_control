@@ -5,7 +5,7 @@ follows [Semantic Versioning](https://semver.org). Pre-1.0 (`0.x`, incl. this
 alpha) the surface is still settling — a `0.MINOR` bump may carry breaking
 changes, each called out here.
 
-## 0.1.0a19 (declared, unpublished) — the authorization envelope in the target-API materials
+## 0.1.0a19 (published 2026-12-02) — the authorization envelope in the target-API materials
 
 Additive. The v1 and v2 contract files and the `/1` materials check are unchanged.
 Design a32551c2 (WP10a sweep, AB9-C). Approved by Michael: Q-W1, Q-W7 and W-WP10a-1..9 (Gate 2 record v287).
